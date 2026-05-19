@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Equipo;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwehsite\Excel\Concerns\WithHeadings;
+
+
+
+class EquiposExport implements FromCollection, WithHeadings
+{
+    protected $request;
+
+    public function __construct($request)
+    {
+        $this->request = $request;
+    }
+
+    public function collection()
+    {
+        return Equipo::with('empleado')
+            ->when($this->request->buscar, function ($query){
+                $buscar = $this->request->buscar;
+
+                $query->where(function ($q) use ($buscar) {
+                    $q->where('etiqueta', 'like', "%$buscar")
+                        ->orWhere('numero_serie', 'like', "%$buscar")
+                        ->orWhere('categoria', 'like', "%$buscar")
+                        ->orWhere('marca', 'like', "%$buscar")
+                        ->orWhere('modelo', 'like', "%$buscar")
+                        ->orWhere('estado', 'like', "%$buscar");
+                });
+            })
+            ->when($this->request->estado, function ($query) {
+                $query->where('estado', $this->request->estado);
+            })
+            ->when($this->request->empleado_id, function ($query) {
+                $query->where('empleado_id', $this->request->empleado_id);
+            })
+            ->orderBy('etiqueta')
+            ->get()
+            ->map(function ($equipo) {
+                return [
+                    $equipo->etiqueta,
+                    $equipo->numero_serie,
+                    $equipo->categoria,
+                    $equipo->marca,
+                    $equipo->modelo,
+                    $equipo->estado,
+                    $equipo->empleado->name ?? 'En almacén',
+                    $equipo->ubicacion,
+                    $equipo->fecha_compra,
+                    $equipo->precio,
+                ];
+            });
+    }
+
+    public function headings(): array
+    {
+        return [
+            'Etiqueta',
+            'Número de serie',
+            'Categoría',
+            'Marca',
+            'Modelo',
+            'Estado',
+            'Empleado',
+            'Ubicación',
+            'Fecha compra',
+            'Precio',
+        ];
+    }
+}

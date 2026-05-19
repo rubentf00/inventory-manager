@@ -1,0 +1,162 @@
+<x-app-layout>
+
+    <div class="max-w-5xl mx-auto p-8">
+
+        @if(session('success'))
+
+            <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mb-6">
+                {{ session('success') }}
+            </div>
+
+        @endif
+
+        <div class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-4xl font-bold">Ficha del equipo</h1>
+                <p class="text-slate-600 mt-2">Información completa del equipo {{ $equipo->etiqueta }}</p>
+            </div>
+
+            <div class="flex gap-3">
+                <a href="{{ route('equipos.index') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver</a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+            <table class="w-full">
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Etiqueta interna</th>
+                    <td class="p-4">{{ $equipo->etiqueta }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4">Número de serie</th>
+                    <td class="p-4">{{ $equipo->numero_serie ?? 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Categoría</th>
+                    <td class="p-4">{{ $equipo->categoria }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Marca</th>
+                    <td class="p-4">{{ $equipo->marca ?? 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Modelo</th>
+                    <td class="p-4">{{ $equipo->modelo ?? 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Estado</th>
+                    <td class="p-4">
+                        @if($equipo->estado == 'en_uso')
+                            En uso
+                        @elseif($equipo->estado == 'en_almacen')
+                            En almacén
+                        @elseif($equipo->estado == 'en_reparacion')
+                            En reparación
+                        @else
+                            Baja
+                        @endif
+                    </td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Empleado asignado</th>
+                    <td class="p-4">
+                        {{ $equipo->empleado->name ?? 'Sin asignar' }}
+                    </td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Ubicación</th>
+                    <td class="p-4">{{ $equipo->ubicacion ?? 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Fecha compra</th>
+                    <td class="p-4">{{ $equipo->fecha_compra ?? 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Precio</th>
+                    <td class="p-4">{{ $equipo->precio ? $equipo->precio . ' €' : 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Garantía</th>
+                    <td class="p-4">{{ $equipo->garantia_meses ? $equipo->garantia_meses . ' meses' : 'Sin indicar' }}
+                    </td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Observaciones</th>
+                    <td class="p-4">{{ $equipo->observaciones ?? 'Sin observaciones' }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="mt-10 bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
+
+            <h2 class="text-2xl font-bold mb-6">Historial de traspasos</h2>
+
+            @forelse($equipo->transfers->sortByDesc('fecha_traspaso') as $transfer)
+
+                <div class="border-l-4 border-purple-500 pl-5 py-4 mb-6 bg-slate-50 rounded-r-xl">
+
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-2">
+
+                        <div class="font-semibold text-lg">
+
+                            @if($transfer->fromUser)
+
+                                {{ $transfer->fromUser->name }}
+
+                            @else
+
+                                Almacén
+
+                            @endif
+
+                            →
+
+                            @if($transfer->toUser)
+
+                                {{ $transfer->toUser->name }}
+
+                            @else
+
+                                Almacén
+
+                            @endif
+
+                        </div>
+
+                        <div class="text-sm text-slate-500">
+                            {{ \Carbon\Carbon::parse($transfer->fecha_traspaso)->format('d/m/Y H:i') }}
+                        </div>
+
+                    </div>
+
+                    <div class="mt-3 text-slate-700">
+                        <span class="font-semibold">Motivo:</span>{{ $transfer->motivo }}
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="text-slate-500">
+                    Este equipo todavía no tiene historial de traspasos.
+                </div>
+
+            @endforelse
+
+        </div>
+    </div>
+
+</x-app-layout>
