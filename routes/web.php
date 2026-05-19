@@ -6,6 +6,7 @@ use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InformeController;
 use App\Http\Controllers\SedeController;
+use App\Http\Controllers\UserController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -22,16 +23,18 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:Administrador')->group(function () {
 
         Route::resource('sedes', SedeController::class);
+        Route::resource('usuarios', UserController::class);
 
     });
 
     Route::middleware('role:Administrador|Tecnico')->group(function () {
         Route::get('/equipos/create', [EquipoController::class, 'create'])->name('equipos.create');
-        Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
         Route::get('/equipos/{equipo}/edit', [EquipoController::class, 'edit'])->name('equipos.edit');
         Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])->name('equipos.update');
         Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])->name('equipos.destroy');
         Route::patch('/equipos/{equipo}/restore', [EquipoController::class, 'restore'])->name('equipos.restore');
+        Route::patch('/equipos/{equipo}/confirmar-llegada', [EquipoController::class, 'confirmarLlegada'])->name('equipos.confirmarLlegada');
+        Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
         Route::get('/equipos/{equipo}/transfer', [TransferController::class, 'create'])->name('transfers.create');
         Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])->name('transfers.store');
         Route::get('/informes/equipos/excel', [InformeController::class, 'exportExcel'])->name('informes.equipos.excel');

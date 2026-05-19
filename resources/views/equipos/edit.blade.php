@@ -70,6 +70,7 @@
                     <option value="en_uso" @selected(old('estado', $equipo->estado) == 'en_uso')>En uso</option>
                     <option value="en_reparacion" @selected(old('estado', $equipo->estado) == 'en_reparacion')>En reparación</option>
                     <option value="baja" @selected(old('estado', $equipo->estado) == 'baja')>Baja</option>
+                    <option value="en_transito" @selected(old('estado', $equipo->estado) == 'en_transito')>En tránsito</option>
 
                 </select>
 

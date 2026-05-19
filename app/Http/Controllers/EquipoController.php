@@ -180,4 +180,16 @@ class EquipoController extends Controller
         
     }
 
+    public function confirmarLlegada(Equipo $equipo)
+    {
+        $equipo->update([
+            'estado' => 'en_uso',
+        ]);
+
+        return redirect()
+            ->route('equipos.show', $equipo)
+            ->with('success', 'Llegada confirmada correctamente');
+
+    }
+
 }

@@ -48,11 +48,15 @@
                     <option value="baja" @selected($estado == 'baja')>Baja
                     </option>
 
+                    <option value="en_transito" @selected($estado == 'en_transito')>En tránsito
+                    </option>
+
                 </select>
 
                 @role('Administrador|Tecnico')
 
-                <select name="empleado_id" class="w-full md:w-[220px] bg-white border border-slate-300 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select name="empleado_id"
+                    class="w-full md:w-[220px] bg-white border border-slate-300 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                     <option value="">Todos los empleados
                     </option>
@@ -68,10 +72,12 @@
 
                 @endrole
 
-                <button type="submit" class="bg-orange-500 text-white px-6 py-3 rounded-xl hover:bg-orange-600 transition">Buscar
+                <button type="submit"
+                    class="bg-orange-500 text-white px-6 py-3 rounded-xl hover:bg-orange-600 transition">Buscar
                 </button>
 
-                <a href="{{ route('equipos.index') }}" class="bg-slate-900 text-white px-6 py-3 rounded-xl hover:bg-slate-800 transition text-center">Limpiar
+                <a href="{{ route('equipos.index') }}"
+                    class="bg-slate-900 text-white px-6 py-3 rounded-xl hover:bg-slate-800 transition text-center">Limpiar
                 </a>
 
             </div>
@@ -82,10 +88,12 @@
 
         <div class="flex gap-4 mb-8">
 
-            <a href="{{ route('informes.equipos.excel', request()->query()) }}" class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Exportar Excel
+            <a href="{{ route('informes.equipos.excel', request()->query()) }}"
+                class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Exportar Excel
             </a>
 
-            <a href="{{ route('informes.equipos.pdf', request()->query()) }}" class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition">Exportar PDF
+            <a href="{{ route('informes.equipos.pdf', request()->query()) }}"
+                class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition">Exportar PDF
             </a>
 
         </div>
@@ -124,22 +132,29 @@
 
                                 @if($equipo->estado == 'en_uso')
 
-                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">En uso
+                                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">En
+                                        uso
                                     </span>
 
                                 @elseif($equipo->estado == 'en_almacen')
 
-                                    <span
-                                        class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">Enalmacén
+                                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">En
+                                        almacén
                                     </span>
 
                                 @elseif($equipo->estado == 'en_reparacion')
 
-                                    <span
-                                        class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">Enreparación
+                                    <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">En
+                                        reparación
                                     </span>
 
-                                @else
+                                @elseif($equipo->estado == 'en_transito')
+
+                                    <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">En
+                                        tránsito
+                                    </span>
+
+                                @elseif($equipo->estado == 'baja')
 
                                     <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">Baja
                                     </span>
@@ -149,31 +164,51 @@
                             </td>
 
                             <td class="p-4 flex gap-2 flex-wrap">
-                                <a href="{{ route('equipos.show', $equipo) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">Ver
+                                <a href="{{ route('equipos.show', $equipo) }}"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">Ver
                                 </a>
 
                                 @role('Administrador|Tecnico')
-                                <a href="{{ route('equipos.edit', $equipo) }}" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar
+                                <a href="{{ route('equipos.edit', $equipo) }}"
+                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar
                                 </a>
 
-                                <a href="{{ route('transfers.create', $equipo) }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">Traspasar
+                                <a href="{{ route('transfers.create', $equipo) }}"
+                                    class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">Traspasar
                                 </a>
+
+                                @if($equipo->estado == 'en_transito')
+
+                                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST" onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
+
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Confirmar llegada
+                                        </button>
+
+                                    </form>
+
+                                @endif
 
                                 @if($equipo->estado != 'baja')
                                     <form action="{{ route('equipos.destroy', $equipo) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres dar de baja este equipo?');">
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">Dar de baja
+                                        <button type="submit"
+                                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">Dar de baja
                                         </button>
                                     </form>
                                 @else
-                                    <form action="{{ route('equipos.restore', $equipo) }}" method="POST" onsubmit="return confirm('Seguro que quieres dar de alta este equipos?');">
+                                    <form action="{{ route('equipos.restore', $equipo) }}" method="POST"
+                                        onsubmit="return confirm('Seguro que quieres dar de alta este equipos?');">
                                         @csrf
                                         @method('PATCH')
 
                                         <button type="submit"
-                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Dar de alta
+                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Dar
+                                            de alta
                                         </button>
                                     </form>
                                 @endif

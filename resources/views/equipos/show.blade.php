@@ -17,8 +17,25 @@
             </div>
 
             <div class="flex gap-3">
-                <a href="{{ route('equipos.index') }}"
-                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver</a>
+
+                @role('Administrador|Tecnico')
+
+                @if($equipo->estado == 'en_transito')
+
+                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST" onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
+                        @csrf
+                        @method('PATCH')
+
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Confirmar llegada
+                        </button>
+                    </form>
+
+                @endif
+                @endrole
+
+                <a href="{{ route('equipos.index') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver
+                </a>
+
             </div>
         </div>
 
@@ -59,8 +76,13 @@
                             En almacén
                         @elseif($equipo->estado == 'en_reparacion')
                             En reparación
-                        @else
+
+                        @elseif($equipo->estado == 'en_transito')
+                            En tránsito
+
+                        @elseif($equipo->estado == 'baja')
                             Baja
+
                         @endif
                     </td>
                 </tr>

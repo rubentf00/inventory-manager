@@ -54,6 +54,7 @@
                     <option value="en_uso">En uso</option>
                     <option value="en_reparacion">En reparación</option>
                     <option value="baja">Baja</option>
+                    <option value="en_transito">En tránsito</option>
                 </select>
             </div>
 

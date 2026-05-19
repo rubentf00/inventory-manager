@@ -43,7 +43,7 @@ class TransferController extends Controller
 
         $equipo->update([
             'empleado_id' => $toUserId,
-            'estado' => $toUserId ? 'en_uso' : 'en_almacen',
+            'estado' => $toUserId ? 'en_transito' : 'en_almacen',
         ]);
 
         return redirect()
