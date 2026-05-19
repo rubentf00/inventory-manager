@@ -4,6 +4,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\InformeController;
+use App\Http\Controllers\SedeController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -17,6 +19,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
 
+    Route::middleware('role:Administrador')->group(function () {
+
+        Route::resource('sedes', SedeController::class);
+
+    });
+
     Route::middleware('role:Administrador|Tecnico')->group(function () {
         Route::get('/equipos/create', [EquipoController::class, 'create'])->name('equipos.create');
         Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
@@ -26,6 +34,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/equipos/{equipo}/restore', [EquipoController::class, 'restore'])->name('equipos.restore');
         Route::get('/equipos/{equipo}/transfer', [TransferController::class, 'create'])->name('transfers.create');
         Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])->name('transfers.store');
+        Route::get('/informes/equipos/excel', [InformeController::class, 'exportExcel'])->name('informes.equipos.excel');
+        Route::get('/informes/equipos/pdf', [InformeController::class, 'exportPdf'])->name('informes.equipos.pdf');
     });
 
     Route::get('/equipos/{equipo}', [EquipoController::class, 'show'])->name('equipos.show');
@@ -35,4 +45,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

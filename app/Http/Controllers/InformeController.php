@@ -20,7 +20,7 @@ class InformeController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $equipos = Equipos::with('empleado')
+        $equipos = Equipo::with('empleado')
             ->when($request->buscar, function ($query) use ($request) {
                 $buscar = $request->buscar;
 

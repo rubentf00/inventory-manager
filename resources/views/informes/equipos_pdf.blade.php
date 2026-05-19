@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UT-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Informe de equipos</title>
     <style>
@@ -38,11 +38,16 @@
         <thead>
             <tr>
                 <th>Etiqueta</th>
-                <th>Categoría</th>
+                <th>Numero de serie</th>
+                <th>Categoria</th>
                 <th>Marca</th>
                 <th>Modelo</th>
                 <th>Estado</th>
                 <th>Empleado</th>
+                <th>Ubicacion</th>
+                <th>Fecha compra</th>
+                <th>Precio</th>
+                <th>Garantia</th></th>
             </tr>
         </thead>
 
@@ -50,12 +55,18 @@
             @foreach($equipos as $equipo)
             <tr>
                 <td>{{ $equipo->etiqueta }}</td>
+                <td>{{ $equipo->numero_serie }}</td>
                 <td>{{ $equipo->categoria }}</td>
                 <td>{{ $equipo->marca }}</td>
                 <td>{{ $equipo->modelo }}</td>
                 <td>{{ $equipo->estado }}</td>
-                <td>{{ $equipo->empleado->name ?? 'En almacén'}}</td>
+                <td>{{ $equipo->empleado ? $equipo->empleado->name : 'En almacén' }}</td>
+                <td>{{ $equipo->ubicacion }}</td>
+                <td>{{ $equipo->fecha_compra }}</td>
+                <td>{{ $equipo->precio }}</td>
+                <td>{{ $equipo->garantia_meses }}</td>
             </tr>
+            @endforeach
         </tbody>
     </table>
 </body>

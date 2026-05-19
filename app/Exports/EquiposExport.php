@@ -4,7 +4,7 @@ namespace App\Exports;
 
 use App\Models\Equipo;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwehsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithHeadings;
 
 
 
@@ -52,6 +52,7 @@ class EquiposExport implements FromCollection, WithHeadings
                     $equipo->ubicacion,
                     $equipo->fecha_compra,
                     $equipo->precio,
+                    $equipo->garantia_meses,
                 ];
             });
     }
@@ -60,15 +61,16 @@ class EquiposExport implements FromCollection, WithHeadings
     {
         return [
             'Etiqueta',
-            'Número de serie',
-            'Categoría',
+            'Numero de serie',
+            'Categoria',
             'Marca',
             'Modelo',
             'Estado',
             'Empleado',
-            'Ubicación',
+            'Ubicacion',
             'Fecha compra',
             'Precio',
+            'Garantia'
         ];
     }
 }
