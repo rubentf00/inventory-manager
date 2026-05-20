@@ -1,0 +1,152 @@
+<div class="mb-10">
+    <span class="inline-flex items-center px-4 py-2 rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold">
+        Administrador
+    </span>
+
+    <h1 class="text-4xl font-bold text-gray-900 mt-4">
+        Panel de administración
+    </h1>
+
+    <p class="text-gray-500 mt-2 text-lg">
+        Gestión completa del sistema de inventariado.
+    </p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+    <a href="{{ route('equipos.index') }}"
+        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+        <div class="w-14 h-14 mb-5 text-indigo-600">
+
+            <x-heroicon-o-computer-desktop class="w-full h-full text-indigo-600" />
+
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition">
+            Equipos
+        </h2>
+
+        <p class="text-gray-500 mt-2 leading-relaxed">
+            Crear, editar y borrar equipos del inventario.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-indigo-600">
+            Entrar →
+        </div>
+    </a>
+
+    <a href="{{ route('usuarios.index') }}"
+        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+        <div class="w-14 h-14 mb-5 text-green-600">
+
+            <x-heroicon-o-users class="w-full h-full text-green-600" />
+
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-900 group-hover:text-green-600 transition">
+            Usuarios
+        </h2>
+
+        <p class="text-gray-500 mt-2 leading-relaxed">
+            Gestionar usuarios, roles y permisos del sistema.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-green-600">
+            Entrar →
+        </div>
+    </a>
+
+    <a href="{{ route('categorias.index') }}"
+        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+        <div class="w-14 h-14 mb-5 text-orange-500">
+
+            <x-heroicon-o-tag class="w-full h-full text-orange-500" />
+
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-900 group-hover:text-orange-500 transition">
+            Categorías
+        </h2>
+
+        <p class="text-gray-500 mt-2 leading-relaxed">
+            Administrar categorías y clasificación de equipos.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-orange-500">
+            Entrar →
+        </div>
+    </a>
+
+
+    <a href="{{ route('sedes.index') }}"
+        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+        <div class="w-14 h-14 mb-5 text-purple-600">
+
+
+            <x-heroicon-o-map-pin class="w-full h-full text-purple-600" />
+
+
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition">
+            Ubicaciones
+        </h2>
+
+        <p class="text-gray-500 mt-2 leading-relaxed">
+            Gestionar sedes y ubicaciones físicas.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-purple-600">
+            Entrar →
+        </div>
+    </a>
+
+    <a href="{{ route('departamentos.index') }}"
+        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+        <div class="w-14 h-14 mb-5 text-cyan-600">
+
+            <x-heroicon-o-building-office-2 class="w-full h-full text-cyan-600" />
+
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-900 group-hover:text-cyan-600 transition">
+            Departamentos
+        </h2>
+
+        <p class="text-gray-500 mt-2 leading-relaxed">
+            Crear, editar y organizar departamentos internos.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-cyan-600">
+            Entrar →
+        </div>
+    </a>
+
+    <a href="{{ route('informes.equipos.pdf') }}"
+        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+
+        <div class="w-14 h-14 mb-5 text-rose-500">
+
+            <x-heroicon-o-document-text class="w-full h-full text-rose-500" />
+
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-900 group-hover:text-rose-500 transition">
+            Informes
+        </h2>
+
+        <p class="text-gray-500 mt-2 leading-relaxed">
+            Ver y exportar informes del inventario.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-rose-500">
+            Entrar →
+        </div>
+    </a>
+
+</div>

@@ -25,6 +25,7 @@ class Equipo extends Model
         'estado',
         'empleado_id',
         'ubicacion',
+        'departamento',
         'fecha_compra',
         'precio',
         'garantia_meses',

@@ -70,6 +70,26 @@
 
                 </select>
 
+                <select name="ubicacion" class="border rounded-xl px-4 py-3">
+                    <option value="">Todas las ubicaciones</option>
+
+                    @foreach($ubicaciones as $ubi)
+                        <option value="{{ $ubi->nombre }}" {{ $ubicacion == $ubi->nombre ? 'selected' : '' }}>
+                            {{ $ubi->nombre }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <select name="departamento" class="border rounded-xl px-4 py-3">
+                    <option value="">Todos los departamentos</option>
+
+                    @foreach($departamentos as $dep)
+                        <option value="{{ $dep->nombre }}" {{ $departamento == $dep->nombre ? 'selected' : '' }}>
+                            {{ $dep->nombre }}
+                        </option>
+                    @endforeach
+                </select>
+
                 @endrole
 
                 <button type="submit"
@@ -179,12 +199,15 @@
 
                                 @if($equipo->estado == 'en_transito')
 
-                                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST" onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
+                                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
+                                        onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
 
                                         @csrf
                                         @method('PATCH')
 
-                                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Confirmar llegada
+                                        <button type="submit"
+                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Confirmar
+                                            llegada
                                         </button>
 
                                     </form>
@@ -192,12 +215,14 @@
                                 @endif
 
                                 @if($equipo->estado != 'baja')
-                                    <form action="{{ route('equipos.destroy', $equipo) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres dar de baja este equipo?');">
+                                    <form action="{{ route('equipos.destroy', $equipo) }}" method="POST"
+                                        onsubmit="return confirm('¿Seguro que quieres dar de baja este equipo?');">
                                         @csrf
                                         @method('DELETE')
 
                                         <button type="submit"
-                                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">Dar de baja
+                                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">Dar de
+                                            baja
                                         </button>
                                     </form>
                                 @else

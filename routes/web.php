@@ -8,6 +8,7 @@ use App\Http\Controllers\InformeController;
 use App\Http\Controllers\SedeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\DepartamentoController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -26,6 +27,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('sedes', SedeController::class);
         Route::resource('usuarios', UserController::class);
         Route::resource('categorias', CategoriaController::class);
+        Route::resource('departamentos', DepartamentoController::class);
 
     });
 
@@ -41,6 +43,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])->name('transfers.store');
         Route::get('/informes/equipos/excel', [InformeController::class, 'exportExcel'])->name('informes.equipos.excel');
         Route::get('/informes/equipos/pdf', [InformeController::class, 'exportPdf'])->name('informes.equipos.pdf');
+        Route::get('/equipos/{equipo}/export/pdf', [EquipoController::class, 'exportarFichaPdf'])->name('equipos.ficha.pdf');
+        Route::get('/equipos/{equipo}/export/excel', [EquipoController::class, 'exportarFichaExcel'])->name('equipos.ficha.excel');
     });
 
     Route::get('/equipos/{equipo}', [EquipoController::class, 'show'])->name('equipos.show');

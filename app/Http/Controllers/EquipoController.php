@@ -7,6 +7,11 @@ use App\Models\User;
 use App\Models\Transfer;
 use App\Models\Categoria;
 use Illuminate\Http\Request;
+use App\Models\Sede;
+use App\Models\Departamento;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Exports\EquipoFichaExport;
 
 class EquipoController extends Controller
 {
@@ -15,6 +20,8 @@ class EquipoController extends Controller
         $buscar = $request->input('buscar');
         $estado = $request->input('estado');
         $empleadoId = $request->input('empleado_id');
+        $ubicacion = $request->input('ubicacion');
+        $departamento = $request->input('departamento');
 
         $query = Equipo::query();
 
@@ -39,12 +46,20 @@ class EquipoController extends Controller
             ->when($empleadoId, function ($query, $empleadoId) {
                 $query->where('empleado_id', $empleadoId);
             })
+            ->when($ubicacion, function ($query, $ubicacion) {
+                $query->where('ubicacion', $ubicacion);
+            })
+            ->when($departamento, function ($query, $departamento) {
+                $query->where('departamento', $departamento);
+            })
             ->orderBy('etiqueta')
             ->get();
 
         $empleados = User::role('Empleado')->orderBy('name')->get();
+        $ubicaciones = Sede::orderBy('nombre')->get();
+        $departamentos = Departamento::orderBy('nombre')->get();
 
-        return view('equipos.index', compact('equipos', 'buscar', 'estado', 'empleadoId', 'empleados'));
+        return view('equipos.index', compact('equipos', 'buscar', 'estado', 'empleadoId', 'empleados','ubicacion', 'departamento', 'ubicaciones', 'departamentos'));
     }
 
     /**
@@ -54,8 +69,10 @@ class EquipoController extends Controller
     {
         $empleados = User::role('Empleado')->orderBy('name')->get();
         $categorias = Categoria::orderBy('nombre')->get();
+        $ubicaciones = Sede::orderBy('nombre')->get();
+        $departamentos = Departamento::orderBy('nombre')->get();
 
-        return view('equipos.create', compact('empleados', 'categorias'));
+        return view('equipos.create', compact('empleados', 'categorias', 'ubicaciones', 'departamentos'));
     }
 
     /**
@@ -72,6 +89,7 @@ class EquipoController extends Controller
             'estado' => 'nullable|string',
             'empleado_id' => 'nullable|exists:users,id',
             'ubicacion' => 'nullable|string|max:255',
+            'departamento' => 'required|string|max:255',
             'fecha_compra' => 'nullable|date',
             'precio' => 'nullable|numeric',
             'garantia_meses' => 'nullable|integer',
@@ -87,6 +105,7 @@ class EquipoController extends Controller
             'estado' => $request->empleado_id ? 'en_uso' : ($request->estado ?? 'en_almacen'),
             'empleado_id' => $request->empleado_id,
             'ubicacion' => $request->ubicacion,
+            'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
             'precio' => $request->precio,
             'garantia_meses' => $request->garantia_meses,
@@ -126,8 +145,10 @@ class EquipoController extends Controller
     {
         $empleados = User::role('Empleado')->orderBy('name')->get();
         $categorias = Categoria::orderBy('nombre')->get();
+        $ubicaciones = Sede::orderBy('nombre')->get();
+        $departamentos = Departamento::orderBy('nombre')->get();
 
-        return view('equipos.edit', compact('equipo', 'empleados', 'categorias'));
+        return view('equipos.edit', compact('equipo', 'empleados', 'categorias', 'ubicaciones', 'departamentos'));
     }
 
     /**
@@ -143,6 +164,7 @@ class EquipoController extends Controller
             'modelo' => 'nullable|string|max:255',
             'estado' => 'required|string',
             'ubicacion' => 'nullable|string|max:255',
+            'departamento' => 'required|string|max:255',
             'fecha_compra' => 'nullable|date',
             'precio' => 'nullable|numeric',
             'garantia_meses' => 'nullable|integer',
@@ -157,6 +179,7 @@ class EquipoController extends Controller
             'modelo' => $request->modelo,
             'estado' => $request->estado,
             'ubicacion' => $request->ubicacion,
+            'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
             'precio' => $request->precio,
             'garantia_meses' => $request->garantia_meses,
@@ -206,5 +229,25 @@ class EquipoController extends Controller
         return redirect()
             ->route('equipos.show', $equipo)
             ->with('success', 'Llegada confirmada correctamente');
+    }
+
+    public function exportarFichaPdf(Equipo $equipo)
+    {
+        $equipo->load([
+            'empleado',
+            'transfers.fromUser',
+            'transfers.toUser'
+        ]);
+
+        $pdf = Pdf::loadView('equipos.ficha-pdf', compact('equipo'));
+        return $pdf->download('ficha-equipo-' . $equipo->etiqueta . '.pdf');
+    }
+
+    public function exportarFichaExcel(Equipo $equipo)
+    {
+        return Excel::download(
+            new EquipoFichaExport($equipo),
+            'ficha-equipo-' . $equipo->etiqueta . '.xlsx',
+        );
     }
 }

@@ -79,8 +79,26 @@
 
             <div>
                 <label class="block font-semibold mb-2">Ubicación</label>
-                <input type="text" name="ubicacion"
-                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                <select name="ubicacion" class="w-full border rounded-xl px-4 py-3" required>
+                    <option value="">Selecciona una ubicación</option>
+
+                    @foreach ($ubicaciones as $ubicacion)
+                        <option value="{{ $ubicacion->nombre }}" {{ old('ubicacion') == $ubicacion->nombre ? 'selected' : '' }}>{{ $ubicacion->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-2">Departamento</label>
+
+                <select name="departamento" class="w-full border rounded-xl px-4 py-3" required>
+                    <option value="">Selecciona un departamento</option>
+
+                    @foreach ($departamentos as $departamento)
+                        <option value="{{ $departamento->nombre }}" {{ old('departamento') == $departamento->nombre ? 'selected' : '' }}>{{ $departamento->nombre }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="grid md:grid-cols-3 gap-5">

@@ -1,8 +1,8 @@
 <x-app-layout>
     <div class="max-w-3xl mx-auto p-8">
         <div class="mb-10">
-            <h1 class="text-4xl font-bold">Editar sede</h1>
-            <p class="text-slate-600 mt-2">Modifica los datos de la sede {{ $sede->nombre }}</p>
+            <h1 class="text-4xl font-bold">Editar ubicación</h1>
+            <p class="text-slate-600 mt-2">Modifica los datos de la ubicación {{ $sede->nombre }}</p>
         </div>
 
         @if($errors->any())

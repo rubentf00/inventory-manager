@@ -35,9 +35,8 @@
                 <label class="block font-semibold mb-2">Categoría</label>
                 <select name="categoria" class="w-full border rounded-xl px-4 py-3 required">
                     <option value="">Selecciona una categoría</option>
-                    @foreach ( $categorias as $categoria)
-                        <option value="{{ $categorias->nombre }}"
-                            {{ old('categoria', $equipo->categoria) == $categoria->nombre ? 'selected' : '' }}>
+                    @foreach ($categorias as $categoria)
+                        <option value="{{ $categoria->nombre }}" {{ old('categoria', $equipo->categoria) == $categoria->nombre ? 'selected' : '' }}>
                             {{ $categoria->nombre }}
                         </option>
                     @endforeach
@@ -71,22 +70,41 @@
                 <select name="estado" required
                     class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
-                    <option value="en_almacen" @selected(old('estado', $equipo->estado) == 'en_almacen')>En almacén</option>
+                    <option value="en_almacen" @selected(old('estado', $equipo->estado) == 'en_almacen')>En almacén
+                    </option>
                     <option value="en_uso" @selected(old('estado', $equipo->estado) == 'en_uso')>En uso</option>
-                    <option value="en_reparacion" @selected(old('estado', $equipo->estado) == 'en_reparacion')>En reparación</option>
+                    <option value="en_reparacion" @selected(old('estado', $equipo->estado) == 'en_reparacion')>En
+                        reparación</option>
                     <option value="baja" @selected(old('estado', $equipo->estado) == 'baja')>Baja</option>
-                    <option value="en_transito" @selected(old('estado', $equipo->estado) == 'en_transito')>En tránsito</option>
+                    <option value="en_transito" @selected(old('estado', $equipo->estado) == 'en_transito')>En tránsito
+                    </option>
 
                 </select>
 
             </div>
 
             <div>
-
                 <label class="block font-semibold mb-2">Ubicación</label>
-                <input type="text" name="ubicacion" value="{{ old('ubicacion', $equipo->ubicacion) }}"
-                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
+                <select name="ubicacion" class="w-full border rounded-xl px-4 py-3" required>
+                    <option value="">Selecciona una ubicación</option>
+
+                    @foreach ($ubicaciones as $ubicacion)
+                        <option value="{{ $ubicacion->nombre }}" {{ old('ubicacion', $equipo->ubicacion) == $ubicacion->nombre ? 'selected' : '' }}>{{ $ubicacion->nombre }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-2">Departamento</label>
+
+                <select name="departamento" class="w-full border rounded-xl px-4 py-3" required>
+                    <option value="">Selecciona un departamento</option>
+
+                    @foreach ($departamentos as $departamento)
+                        <option value="{{ $departamento->nombre }}" {{ old('departamento', $equipo->departamento) == $departamento->nombre ? 'selected' : '' }}>{{ $departamento->nombre }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="grid md:grid-cols-3 gap-5">
@@ -94,21 +112,25 @@
                 <div>
 
                     <label class="block font-semibold mb-2">Fecha compra</label>
-                    <input type="date" name="fecha_compra" value="{{ old('fecha_compra', $equipo->fecha_compra) }}"class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="date" name="fecha_compra" value="{{ old('fecha_compra', $equipo->fecha_compra) }}"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                 </div>
 
                 <div>
 
                     <label class="block font-semibold mb-2">Precio</label>
-                    <input type="number" step="0.01" name="precio" value="{{ old('precio', $equipo->precio) }}" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="number" step="0.01" name="precio" value="{{ old('precio', $equipo->precio) }}"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                 </div>
 
                 <div>
 
                     <label class="block font-semibold mb-2">Garantía meses</label>
-                    <input type="number" name="garantia_meses" value="{{ old('garantia_meses', $equipo->garantia_meses) }}" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="number" name="garantia_meses"
+                        value="{{ old('garantia_meses', $equipo->garantia_meses) }}"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                 </div>
 
@@ -125,7 +147,8 @@
             <div class="flex gap-4">
 
                 <button type="submit"
-                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Actualizar equipo
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Actualizar
+                    equipo
                 </button>
 
                 <a href="{{ route('equipos.index', $equipo) }}"

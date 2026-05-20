@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Departamento;
+use Illuminate\Http\Request;
+
+class DepartamentoController extends Controller
+{
+    public function index()
+    {
+        $departamentos = Departamento::orderBy('nombre')->get();
+
+        return view('departamentos.index', compact('departamentos'));
+    }
+
+    public function create()
+    {
+        return view('departamentos.create');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nombre' => 'required|string|max:255|unique:departamentos,nombre',
+            'observaciones' => 'nullable|string',
+        ]);
+
+        Departamento::create($request->only('nombre', 'observaciones'));
+
+        return redirect()
+            ->route('departamentos.index')
+            ->with('success', 'Departamento creado correctamente');
+    }
+
+    public function edit(Departamento $departamento)
+    {
+        return view('departamentos.edit', compact('departamento'));
+    }
+
+    public function update(Request $request, Departamento $departamento)
+    {
+        $request->validate([
+            'nombre' => 'required|string|max:255|unique:departamentos,nombre,' . $departamento->id,
+            'observaciones' => 'nullable|string',
+        ]);
+
+        $departamento->update($request->only('nombre', 'observaciones'));
+
+        return redirect()
+            ->route('departamentos.index')
+            ->with('success', 'Departamento actualizado correctamente');
+    }
+
+    public function destroy(Departamento $departamento)
+    {
+        $departamento->delete();
+
+        return redirect()
+            ->route('departamentos.index')
+            ->with('success', 'Departamento eliminado correctamente');
+    }
+}

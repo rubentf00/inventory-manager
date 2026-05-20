@@ -3,7 +3,7 @@
 
         <div class="flex justify-between items-ceter mb-10">
             <div>
-                <h1 class="text-4xl font-bold">Ficha de sede</h1>
+                <h1 class="text-4xl font-bold">Ficha de ubicación</h1>
                 <p class="text-slate-600 mt-2">{{ $sede->nombre }}</p>
             </div>
 

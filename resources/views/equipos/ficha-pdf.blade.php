@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha de equipo</title>
+
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            width: 35%;
+            background: #f1f5f9;
+            text-align: left;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .estado {
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            text-align: right;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Ficha técnica del equipo</h1>
+
+    <table>
+
+        <tr>
+            <th>Etiqueta interna</th>
+            <td>{{ $equipo->etiqueta }}</td>
+        </tr>
+
+        <tr>
+            <th>Número de serie</th>
+            <td>{{ $equipo->numero_serie ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Categoría</th>
+            <td>{{ $equipo->categoria ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Marca</th>
+            <td>{{ $equipo->marca ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Modelo</th>
+            <td>{{ $equipo->modelo ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Estado</th>
+            <td class="estado">{{ [
+    'en_uso' => 'En uso',
+    'en_almacen' => 'En almacén',
+    'en_reparacion' => 'En reparación',
+    'baja' => 'Dado de baja',
+    'en_transito' => 'En tránsito',
+][$equipo->estado] ?? $equipo->estado }}</td>
+        </tr>
+
+        <tr>
+            <th>Empleado asignado</th>
+            <td>{{ $equipo->empleado->name ?? 'Sin asignar / En almacén' }}</td>
+        </tr>
+
+        <tr>
+            <th>Ubicación</th>
+            <td>{{ $equipo->ubicacion ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Departamento</th>
+            <td>{{ $equipo->departamento ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Fecha de compra</th>
+            <td>{{ $equipo->fecha_compra ?? '-' }}</td>
+        </tr>
+
+        <tr>
+            <th>Precio</th>
+            <td>
+                {{ $equipo->precio ? number_format($equipo->precio, 2, ',', '.') . ' €' : '-' }}
+            </td>
+        </tr>
+
+        <tr>
+            <th>Garantía</th>
+            <td>
+                {{ $equipo->garantia_meses ? $equipo->garantia_meses . ' meses' : '-' }}
+            </td>
+        </tr>
+
+        <tr>
+            <th>Observaciones</th>
+            <td>{{ $equipo->observaciones ?? '-' }}</td>
+        </tr>
+
+    </table>
+
+    <div class="footer">
+        Generado el {{ now()->format('d/m/Y H:i') }}
+    </div>
+
+</body>
+
+</html>

@@ -2,8 +2,8 @@
     <div class="max-w-3xl mx-auto p-8">
 
         <div class="mb-10">
-            <h1 class="text-4xl font-bold">Nueva sede</h1>
-            <p class="text-slate-600 mt-2">Registra una nueva sede o departamento</p>
+            <h1 class="text-4xl font-bold">Nueva ubicación</h1>
+            <p class="text-slate-600 mt-2">Registra una nueva ubicación</p>
         </div>
 
         @if($errors->any())
@@ -40,7 +40,7 @@
             </div>
 
             <div class="flex gap-4">
-                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar sede</button>
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar ubicación</button>
                 <a href="{{ route('sedes.index') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">Cancelar</a>
             </div>
         </form>

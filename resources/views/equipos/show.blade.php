@@ -22,22 +22,42 @@
 
                 @if($equipo->estado == 'en_transito')
 
-                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST" onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
+                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
+                        onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
                         @csrf
                         @method('PATCH')
 
-                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Confirmar llegada
+                        <button type="submit"
+                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Confirmar
+                            llegada
                         </button>
                     </form>
 
                 @endif
                 @endrole
 
-                <a href="{{ route('equipos.index') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver
+                <a href="{{ route('equipos.index') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver
                 </a>
 
             </div>
         </div>
+
+        @role('Administrador|Tecnico')
+
+        <div class="flex gap-4 mb-8">
+
+            <a href="{{ route('equipos.ficha.excel', $equipo) }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl">
+                Exportar Excel
+            </a>
+
+            <a href="{{ route('equipos.ficha.pdf', $equipo) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl">
+                Exportar PDF
+            </a>
+
+        </div>
+
+        @endrole
 
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
             <table class="w-full">
@@ -97,6 +117,11 @@
                 <tr class="border-b">
                     <th class="text-left bg-slate-100 p-4 w-1/3">Ubicación</th>
                     <td class="p-4">{{ $equipo->ubicacion ?? 'Sin indicar' }}</td>
+                </tr>
+
+                <tr class="border-b">
+                    <th class="text-left bg-slate-100 p-4 w-1/3">Departamento</th>
+                    <td class="p-4">{{ $equipo->departamento ?? 'Sin indicar' }}</td>
                 </tr>
 
                 <tr class="border-b">

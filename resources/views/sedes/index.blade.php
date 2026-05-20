@@ -3,12 +3,12 @@
         <div class="flex justify-between items-center mb-10">
 
             <div>
-                <h1 class="text-4xl font-bold">Gestión de sedes</h1>
-                <p class="text-slate-600 mt-2">Administra las sedes y departamentos de la empresa</p>
+                <h1 class="text-4xl font-bold">Gestión de ubicaciones</h1>
+                <p class="text-slate-600 mt-2">Administra las ubicaciones de la empresa</p>
             </div>
 
             <a href="{{ route('sedes.create') }}"
-                class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva sede
+                class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva ubicación
             </a>
 
         </div>
@@ -46,7 +46,7 @@
                                     class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar
 
                                 </a>
-                                <form action="{{ route('sedes.destroy', $sede) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar esta sede?');">
+                                <form action="{{ route('sedes.destroy', $sede) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar esta ubicación?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
@@ -57,7 +57,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="p-8 text-center text-slate-500">No hay sedes registradas
+                            <td colspan="4" class="p-8 text-center text-slate-500">No hay ubicaciones registradas
                             </td>
                         </tr>
                     @endforelse
