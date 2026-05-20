@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\InformeController;
 use App\Http\Controllers\SedeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CategoriaController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('sedes', SedeController::class);
         Route::resource('usuarios', UserController::class);
+        Route::resource('categorias', CategoriaController::class);
 
     });
 

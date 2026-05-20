@@ -28,8 +28,13 @@
 
             <div>
                 <label class="block font-semibold mb-2">Categoría</label>
-                <input type="text" name="categoria" required placeholder="Ordenador, monitor, teclado..."
-                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select name="categoria" class="w-full border rounded-xl px-4 py-3" required>
+                    <option value="">Selecciona una categoría</option>
+                    @foreach ($categorias as $categoria)
+                        <option value="{{ $categoria->nombre }}" {{ old('categoria') == $categoria->nombre ? 'selected' : '' }}>{{ $categoria->nombre }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="grid md:grid-cols-2 gap-5">
@@ -62,7 +67,6 @@
                 <label class="block font-semibold mb-2">Empleado asignado</label>
 
                 <select name="empleado_id"
-
                     class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     <option value="">Sin asignar / En almacén</option>
                     @foreach($empleados as $empleado)
@@ -75,35 +79,42 @@
 
             <div>
                 <label class="block font-semibold mb-2">Ubicación</label>
-                <input type="text" name="ubicacion" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="text" name="ubicacion"
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
             </div>
 
             <div class="grid md:grid-cols-3 gap-5">
                 <div>
                     <label class="block font-semibold mb-2">Fecha compra</label>
-                    <input type="date" name="fecha_compra" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="date" name="fecha_compra"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
 
                 <div>
                     <label class="block font-semibold mb-2">Precio</label>
-                    <input type="number" step="0.01" name="precio" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="number" step="0.01" name="precio"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
 
                 <div>
                     <label class="block font-semibold mb-2">Garantía meses</label>
-                    <input type="number" name="garantia_meses" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="number" name="garantia_meses"
+                        class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
             </div>
 
             <div>
                 <label class="block font-semibold mb-2">Observaciones</label>
-                <textarea name="observaciones" class="w-full border border-slate-300 rounded-xl px-4 py-3 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+                <textarea name="observaciones"
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
             </div>
 
             <div class="flex gap-4">
-                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar equipo
+                <button type="submit"
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar equipo
                 </button>
-                <a href="{{ route('equipos.index') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">Volver</a>
+                <a href="{{ route('equipos.index') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">Volver</a>
             </div>
 
         </form>

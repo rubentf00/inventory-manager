@@ -32,11 +32,16 @@
             </div>
 
             <div>
-
                 <label class="block font-semibold mb-2">Categoría</label>
-                <input type="text" name="categoria" required value="{{ old('categoria', $equipo->categoria) }}"
-                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-
+                <select name="categoria" class="w-full border rounded-xl px-4 py-3 required">
+                    <option value="">Selecciona una categoría</option>
+                    @foreach ( $categorias as $categoria)
+                        <option value="{{ $categorias->nombre }}"
+                            {{ old('categoria', $equipo->categoria) == $categoria->nombre ? 'selected' : '' }}>
+                            {{ $categoria->nombre }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="grid md:grid-cols-2 gap-5">

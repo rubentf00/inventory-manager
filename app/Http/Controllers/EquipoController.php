@@ -5,13 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Equipo;
 use App\Models\User;
 use App\Models\Transfer;
+use App\Models\Categoria;
 use Illuminate\Http\Request;
 
 class EquipoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $buscar = $request->input('buscar');
@@ -39,12 +37,12 @@ class EquipoController extends Controller
                 $query->where('estado', $estado);
             })
             ->when($empleadoId, function ($query, $empleadoId) {
-                $query->where('empleado_id', $empleadoId);    
+                $query->where('empleado_id', $empleadoId);
             })
             ->orderBy('etiqueta')
             ->get();
 
-            $empleados = User::role('Empleado')->orderBy('name')->get();
+        $empleados = User::role('Empleado')->orderBy('name')->get();
 
         return view('equipos.index', compact('equipos', 'buscar', 'estado', 'empleadoId', 'empleados'));
     }
@@ -55,7 +53,9 @@ class EquipoController extends Controller
     public function create()
     {
         $empleados = User::role('Empleado')->orderBy('name')->get();
-        return view('equipos.create', compact('empleados'));
+        $categorias = Categoria::orderBy('nombre')->get();
+
+        return view('equipos.create', compact('empleados', 'categorias'));
     }
 
     /**
@@ -64,9 +64,18 @@ class EquipoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'etiqueta' => 'required|unique:equipos,etiqueta',
-            'categoria' => 'required',
+            'etiqueta' => 'required|string|max:255|unique:equipos,etiqueta',
+            'numero_serie' => 'nullable|string|max:255',
+            'categoria' => 'required|string|max:255',
+            'marca' => 'nullable|string|max:255',
+            'modelo' => 'nullable|string|max:255',
+            'estado' => 'nullable|string',
             'empleado_id' => 'nullable|exists:users,id',
+            'ubicacion' => 'nullable|string|max:255',
+            'fecha_compra' => 'nullable|date',
+            'precio' => 'nullable|numeric',
+            'garantia_meses' => 'nullable|integer',
+            'observaciones' => 'nullable|string',
         ]);
 
         $equipo = Equipo::create([
@@ -75,20 +84,18 @@ class EquipoController extends Controller
             'categoria' => $request->categoria,
             'marca' => $request->marca,
             'modelo' => $request->modelo,
-            'estado' => $request->empleado_id ? 'en_uso' : $request->estado,
+            'estado' => $request->empleado_id ? 'en_uso' : ($request->estado ?? 'en_almacen'),
             'empleado_id' => $request->empleado_id,
             'ubicacion' => $request->ubicacion,
             'fecha_compra' => $request->fecha_compra,
             'precio' => $request->precio,
             'garantia_meses' => $request->garantia_meses,
             'observaciones' => $request->observaciones,
-
         ]);
 
         if ($equipo->empleado_id) {
-
             Transfer::create([
-                'equipo_id' => $equipo->id,
+                'equipo_id' => $equipo->getKey(),
                 'from_user_id' => null,
                 'to_user_id' => $equipo->empleado_id,
                 'motivo' => 'Asignación inicial del equipo',
@@ -101,9 +108,6 @@ class EquipoController extends Controller
             ->with('success', 'Equipo creado correctamente');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Equipo $equipo)
     {
         $equipo->load([
@@ -111,6 +115,7 @@ class EquipoController extends Controller
             'transfers.fromUser',
             'transfers.toUser'
         ]);
+
         return view('equipos.show', compact('equipo'));
     }
 
@@ -119,7 +124,10 @@ class EquipoController extends Controller
      */
     public function edit(Equipo $equipo)
     {
-        return view('equipos.edit', compact('equipo'));
+        $empleados = User::role('Empleado')->orderBy('name')->get();
+        $categorias = Categoria::orderBy('nombre')->get();
+
+        return view('equipos.edit', compact('equipo', 'empleados', 'categorias'));
     }
 
     /**
@@ -128,8 +136,17 @@ class EquipoController extends Controller
     public function update(Request $request, Equipo $equipo)
     {
         $request->validate([
-            'etiqueta' => 'required|unique:equipos,etiqueta,' . $equipo->getKey(),
-            'categoria' => 'required',
+            'etiqueta' => 'required|string|max:255|unique:equipos,etiqueta,' . $equipo->getKey(),
+            'numero_serie' => 'nullable|string|max:255',
+            'categoria' => 'required|string|max:255',
+            'marca' => 'nullable|string|max:255',
+            'modelo' => 'nullable|string|max:255',
+            'estado' => 'required|string',
+            'ubicacion' => 'nullable|string|max:255',
+            'fecha_compra' => 'nullable|date',
+            'precio' => 'nullable|numeric',
+            'garantia_meses' => 'nullable|integer',
+            'observaciones' => 'nullable|string',
         ]);
 
         $equipo->update([
@@ -177,7 +194,7 @@ class EquipoController extends Controller
         return redirect()
             ->route('equipos.index')
             ->with('success', 'Equipo restaurado correctamente');
-        
+
     }
 
     public function confirmarLlegada(Equipo $equipo)
@@ -189,7 +206,5 @@ class EquipoController extends Controller
         return redirect()
             ->route('equipos.show', $equipo)
             ->with('success', 'Llegada confirmada correctamente');
-
     }
-
 }

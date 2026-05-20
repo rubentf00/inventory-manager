@@ -24,11 +24,11 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique|users,email',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
-            'rol' => 'required|in:Administrador,Tecnico, Empleado',
+            'rol' => 'required|in:Administrador,Tecnico,Empleado',
         ]);
-        
+
         $usuario = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -42,6 +42,11 @@ class UserController extends Controller
             ->with('success', 'Usuario creado correctamente');
     }
 
+    public function show(User $usuario)
+    {
+        return redirect()->route('usuarios.edit', $usuario);
+    }
+
     public function edit(User $usuario)
     {
         $roles = ['Administrador', 'Tecnico', 'Empleado'];
@@ -52,7 +57,8 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $usuario->getKey(),
+            'email' => 'required|email|unique:users,email,' . $usuario->id,
+            'password' => 'nullable|string|min:8',
             'rol' => 'required|in:Administrador,Tecnico,Empleado',
         ]);
 
@@ -60,6 +66,14 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
         ]);
+
+        if ($request->filled('password')) {
+            $usuario->update([
+                'password' => Hash::make($request->password),
+            ]);
+        }
+
+        $usuario->syncRoles([$request->rol]);
 
         return redirect()
             ->route('usuarios.index')
@@ -74,4 +88,5 @@ class UserController extends Controller
             ->route('usuarios.index')
             ->with('success', 'Usuario eliminado correctamente');
     }
+
 }
