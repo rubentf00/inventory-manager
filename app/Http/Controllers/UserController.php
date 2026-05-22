@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Departamento;
+use App\Models\Sede;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,7 +19,10 @@ class UserController extends Controller
     public function create()
     {
         $roles = ['Administrador', 'Tecnico', 'Empleado'];
-        return view('usuarios.create', compact('roles'));
+        $ubicaciones = Sede::orderBy('nombre')->get();
+        $departamentos = Departamento::orderBy('nombre')->get();
+
+        return view('usuarios.create', compact('roles', 'ubicaciones', 'departamentos'));
     }
 
     public function store(Request $request)
@@ -27,12 +32,16 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
             'rol' => 'required|in:Administrador,Tecnico,Empleado',
+            'ubicacion' => 'nullable|string|max:255',
+            'departamento' => 'nullable|string|max:255',
         ]);
 
         $usuario = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'ubicacion' => $request->ubicacion,
+            'departamento' => $request->departamento,
         ]);
 
         $usuario->assignRole($request->rol);
@@ -50,7 +59,10 @@ class UserController extends Controller
     public function edit(User $usuario)
     {
         $roles = ['Administrador', 'Tecnico', 'Empleado'];
-        return view('usuarios.edit', compact('usuario', 'roles'));
+        $ubicaciones = Sede::orderBy('nombre')->get();
+        $departamentos = Departamento::orderBy('nombre')->get();
+
+        return view('usuarios.edit', compact('usuario', 'roles', 'ubicaciones', 'departamentos'));
     }
 
     public function update(Request $request, User $usuario)
@@ -60,11 +72,15 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email,' . $usuario->id,
             'password' => 'nullable|string|min:8',
             'rol' => 'required|in:Administrador,Tecnico,Empleado',
+            'ubicacion' => 'nullable|string|max:255',
+            'departamento' => 'nullable|string|max:255',
         ]);
 
         $usuario->update([
             'name' => $request->name,
             'email' => $request->email,
+            'ubicacion' => $request->ubicacion,
+            'departamento' => $request->departamento,
         ]);
 
         if ($request->filled('password')) {

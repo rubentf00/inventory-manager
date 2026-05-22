@@ -15,40 +15,77 @@
             </div>
         @endif
 
-        <form action="{{ route('usuarios.store') }}" method="POST" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 space-y-6">
+        <form action="{{ route('usuarios.store') }}" method="POST"
+            class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 space-y-6">
             @csrf
 
             <div>
                 <label class="block font-semibold mb-2">Nombre</label>
-                <input type="text" name="name" value="{{ old('name') }}" required class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="text" name="name" value="{{ old('name') }}" required
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
             </div>
 
             <div>
                 <label class="block font-semibold mb-2">Correo electrónico</label>
-                <input type="email" name="email" value="{{ old('email') }}" required class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="email" name="email" value="{{ old('email') }}" required
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
             </div>
 
             <div>
                 <label class="block font-semibold mb-2">Contraseña</label>
-                <input type="password" name="password" required class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="password" name="password" required
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
             </div>
 
             <div>
                 <label class="block font-semibold mb-2">Rol</label>
-                <select name="rol" required class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select name="rol" required
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     @foreach($roles as $rol)
-                        <option value="{{ $rol }}" @selected(old('rol') == $rol)>
-                            {{ $rol }}
+                        <option value="{{ $rol }}" @selected(old('rol') == $rol)>{{ $rol }}
                         </option>
                     @endforeach
                 </select>
             </div>
 
+            <div>
+                <label class="block font-semibold mb-2">Ubicación</label>
+
+                <select name="ubicacion"
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                    <option value="">Selecciona una ubicación</option>
+
+                    @foreach($ubicaciones as $ubicacion)
+                        <option value="{{ $ubicacion->nombre }}">{{ $ubicacion->nombre }}
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-2">Departamento</label>
+
+                <select name="departamento" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                    <option value="">Selecciona un departamento</option>
+
+                    @foreach($departamentos as $departamento)
+                        <option value="{{ $departamento->nombre }}">{{ $departamento->nombre }}
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
+
             <div class="flex gap-4">
-                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar usuario
+                <button type="submit"
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar usuario
                 </button>
-                
-                <a href="{{ route('usuarios.index') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">Cancelar</a>
+
+                <a href="{{ route('usuarios.index') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">Cancelar</a>
             </div>
 
         </form>

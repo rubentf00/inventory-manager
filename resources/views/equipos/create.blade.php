@@ -9,7 +9,7 @@
 
 
 
-        <form action="{{ route('equipos.store') }}" method="POST"
+        <form action="{{ route('equipos.store') }}" method="POST" enctype="multipart/form-data"
             class="bg-white rounded-2xl shadow-lh border border-slate-200 p-8 space-y-5">
 
             @csrf
@@ -66,40 +66,23 @@
             <div>
                 <label class="block font-semibold mb-2">Empleado asignado</label>
 
-                <select name="empleado_id"
+                <select name="empleado_id" id="empleado_id"
                     class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
                     <option value="">Sin asignar / En almacén</option>
+
                     @foreach($empleados as $empleado)
-                        <option value="{{ $empleado->id }}">{{ $empleado->name }}
+                        <option value="{{ $empleado->id }}" data-ubicacion="{{ $empleado->ubicacion }}"
+                            data-departamento="{{ $empleado->departamento }}">{{ $empleado->name }}
                         </option>
                     @endforeach
-
                 </select>
+
+                <input type="hidden" name="ubicacion" id="ubicacion">
+                <input type="hidden" name="departamento" id="departamento">
             </div>
 
-            <div>
-                <label class="block font-semibold mb-2">Ubicación</label>
 
-                <select name="ubicacion" class="w-full border rounded-xl px-4 py-3" required>
-                    <option value="">Selecciona una ubicación</option>
-
-                    @foreach ($ubicaciones as $ubicacion)
-                        <option value="{{ $ubicacion->nombre }}" {{ old('ubicacion') == $ubicacion->nombre ? 'selected' : '' }}>{{ $ubicacion->nombre }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block font-semibold mb-2">Departamento</label>
-
-                <select name="departamento" class="w-full border rounded-xl px-4 py-3" required>
-                    <option value="">Selecciona un departamento</option>
-
-                    @foreach ($departamentos as $departamento)
-                        <option value="{{ $departamento->nombre }}" {{ old('departamento') == $departamento->nombre ? 'selected' : '' }}>{{ $departamento->nombre }}</option>
-                    @endforeach
-                </select>
-            </div>
 
             <div class="grid md:grid-cols-3 gap-5">
                 <div>
@@ -127,6 +110,13 @@
                     class="w-full border border-slate-300 rounded-xl px-4 py-3 min-h-[120px] focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
             </div>
 
+            <div>
+                <label class="block font-semibold mb-2">Foto del equipo</label>
+                <input type="file" name="foto" accept="image/*"
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3">
+                <p>Tamaño máximo de la imagen: 2048 KB</p>
+            </div>
+
             <div class="flex gap-4">
                 <button type="submit"
                     class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar equipo
@@ -138,5 +128,19 @@
         </form>
 
     </div>
+    
+    <script>
+        const empleadoSelect = document.getElementById('empleado_id');
+        const ubicacionInput = document.getElementById('ubicacion');
+        const departamentoInput = document.getElementById('departamento');
+
+        empleadoSelect.addEventListener('change', function () {
+            const opcion = this.options[this.selectedIndex];
+
+            ubicacionInput.value = opcion.dataset.ubicacion || '';
+            departamentoInput.value = opcion.dataset.departamento || '';
+        });
+    </script>
+    
 
 </x-app-layout>

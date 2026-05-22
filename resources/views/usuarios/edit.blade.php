@@ -17,7 +17,8 @@
             </div>
         @endif
 
-        <form action="{{ route('usuarios.update', $usuario) }}" method="POST" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 space-y-6">
+        <form action="{{ route('usuarios.update', $usuario) }}" method="POST"
+            class="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 space-y-6">
 
             @csrf
             @method('PUT')
@@ -54,8 +55,41 @@
                 </select>
             </div>
 
+            <div>
+                <label class="block font-semibold mb-2">Ubicación</label>
+
+                <select name="ubicacion"
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                    <option value="">Selecciona una ubicación</option>
+
+                    @foreach($ubicaciones as $ubicacion)
+                        <option value="{{ $ubicacion->nombre }}" {{ old('ubicacion', $usuario->ubicacion) == $ubicacion->nombre ? 'selected' : '' }}>{{ $ubicacion->nombre }}
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
+
+            <div>
+                <label class="block font-semibold mb-2">Departamento</label>
+
+                <select name="departamento" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+
+                    <option value="">Selecciona un departamento</option>
+
+                    @foreach($departamentos as $departamento)
+                        <option value="{{ $departamento->nombre }}" {{ old('departamento', $usuario->departamento) == $departamento->nombre ? 'selected' : '' }}>{{ $departamento->nombre }}
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
+
             <div class="flex gap-4">
-                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Actualizar usuario
+                <button type="submit"
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Actualizar
+                    usuario
                 </button>
                 <a href="{{ route('usuarios.index') }}"
                     class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">Cancelar

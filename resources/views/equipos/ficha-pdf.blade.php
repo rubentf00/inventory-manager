@@ -54,6 +54,13 @@
 
     <table>
 
+        <th>Foto del equipo</th>
+        <td>
+            @if($equipo->foto)
+                <img src="{{ public_path('storage/' . $equipo->foto) }}" style="width: 180px; height: auto">
+            @endif
+        </td>
+        
         <tr>
             <th>Etiqueta interna</th>
             <td>{{ $equipo->etiqueta }}</td>

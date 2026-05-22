@@ -59,7 +59,7 @@ class EquipoController extends Controller
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
-        return view('equipos.index', compact('equipos', 'buscar', 'estado', 'empleadoId', 'empleados','ubicacion', 'departamento', 'ubicaciones', 'departamentos'));
+        return view('equipos.index', compact('equipos', 'buscar', 'estado', 'empleadoId', 'empleados', 'ubicacion', 'departamento', 'ubicaciones', 'departamentos'));
     }
 
     /**
@@ -67,7 +67,7 @@ class EquipoController extends Controller
      */
     public function create()
     {
-        $empleados = User::role('Empleado')->orderBy('name')->get();
+        $empleados = User::role(['Empleado', 'Tecnico'])->orderBy('name')->get();
         $categorias = Categoria::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
@@ -94,7 +94,16 @@ class EquipoController extends Controller
             'precio' => 'nullable|numeric',
             'garantia_meses' => 'nullable|integer',
             'observaciones' => 'nullable|string',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $foto = null;
+
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto')->store('equipos', 'public');
+        }
+
+
 
         $equipo = Equipo::create([
             'etiqueta' => $request->etiqueta,
@@ -110,6 +119,7 @@ class EquipoController extends Controller
             'precio' => $request->precio,
             'garantia_meses' => $request->garantia_meses,
             'observaciones' => $request->observaciones,
+            'foto' => $foto,
         ]);
 
         if ($equipo->empleado_id) {
@@ -143,7 +153,7 @@ class EquipoController extends Controller
      */
     public function edit(Equipo $equipo)
     {
-        $empleados = User::role('Empleado')->orderBy('name')->get();
+        $empleados = User::role(['Empleado', 'Tecnico'])->orderBy('name')->get();
         $categorias = Categoria::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
@@ -163,13 +173,20 @@ class EquipoController extends Controller
             'marca' => 'nullable|string|max:255',
             'modelo' => 'nullable|string|max:255',
             'estado' => 'required|string',
+            'empleado_id' => 'nullable|exists:users,id',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'required|string|max:255',
             'fecha_compra' => 'nullable|date',
             'precio' => 'nullable|numeric',
             'garantia_meses' => 'nullable|integer',
             'observaciones' => 'nullable|string',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $foto = $equipo->foto;
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto')->store('equipos', 'public');
+        }
 
         $equipo->update([
             'etiqueta' => $request->etiqueta,
@@ -178,12 +195,14 @@ class EquipoController extends Controller
             'marca' => $request->marca,
             'modelo' => $request->modelo,
             'estado' => $request->estado,
+            'empleado_id' => $request->empleado_id,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
             'precio' => $request->precio,
             'garantia_meses' => $request->garantia_meses,
             'observaciones' => $request->observaciones,
+            'foto' => $foto,
         ]);
 
         return redirect()

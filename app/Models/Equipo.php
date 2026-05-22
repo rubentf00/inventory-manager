@@ -30,6 +30,7 @@ class Equipo extends Model
         'precio',
         'garantia_meses',
         'observaciones',
+        'foto',
     ];
 
     public function empleado()
