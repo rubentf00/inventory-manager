@@ -23,7 +23,14 @@ class EquipoFichaExport implements FromArray
             ['Categoría', $this->equipo->categoria],
             ['Marca', $this->equipo->marca],
             ['Modelo', $this->equipo->modelo],
-            ['Estado', $this->equipo->estado],
+            ['Estado', match ($this->equipo->estado) {
+                'en_uso' => 'En uso',
+                'en_almacen' => 'En almacén',
+                'en_reparacion' => 'En reparación',
+                'baja' => 'Dado de baja',
+                'en_transito' => 'En tránsito',
+                default => $this->equipo->estado
+            }],
             ['Empleado asignado', $this->equipo->empleado->name ?? 'Sin asignar'],
             ['Ubicación', $this->equipo->ubicacion],
             ['Departamento', $this->equipo->departamento],

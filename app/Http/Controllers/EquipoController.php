@@ -211,7 +211,7 @@ class EquipoController extends Controller
     public function restore(Equipo $equipo)
     {
         $equipo->update([
-            'estado' => 'en_almacen',
+            'estado' => 'en_uso',
         ]);
 
         return redirect()

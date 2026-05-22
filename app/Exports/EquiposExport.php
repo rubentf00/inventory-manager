@@ -47,7 +47,14 @@ class EquiposExport implements FromCollection, WithHeadings
                     $equipo->categoria,
                     $equipo->marca,
                     $equipo->modelo,
-                    $equipo->estado,
+                    match ($equipo->estado) {
+                        'en_uso' => 'En uso',
+                        'en_almacen' => 'En almacén',
+                        'en_reparacion' => 'En reparación',
+                        'baja' => 'Dado de baja',
+                        'en_transito' => 'En tránsito',
+                        default => $equipo->estado
+                    },
                     $equipo->empleado->name ?? 'En almacén',
                     $equipo->ubicacion,
                     $equipo->fecha_compra,

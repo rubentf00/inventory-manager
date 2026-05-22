@@ -7,8 +7,9 @@
                 <p class="text-slate-600 mt-2">{{ $sede->nombre }}</p>
             </div>
 
-            <a href="{{ route('sedes.index') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver
-            </a>
+            <a href="{{ route('sedes.index') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a ubicaciones
+                </a>
         </div>
 
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">

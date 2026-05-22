@@ -7,12 +7,19 @@
                 <p class="text-slate-600 mt-2">Administra las ubicaciones de la empresa</p>
             </div>
 
-            <a href="{{ route('sedes.create') }}"
-                class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva ubicación
-            </a>
+
+            <div class="flex items-center gap-4">
+                <a href="{{ route('dashboard') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la
+                    página principal
+                </a>
+
+                <a href="{{ route('sedes.create') }}"
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva ubicación
+                </a>
+            </div>
 
         </div>
-
 
         @if(session('success'))
             <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mb-6">
@@ -46,7 +53,8 @@
                                     class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar
 
                                 </a>
-                                <form action="{{ route('sedes.destroy', $sede) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar esta ubicación?');">
+                                <form action="{{ route('sedes.destroy', $sede) }}" method="POST"
+                                    onsubmit="return confirm('¿Seguro que quieres eliminar esta ubicación?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"

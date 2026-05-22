@@ -7,9 +7,19 @@
                 <p class="text-slate-600 mt-2">Administra las categorías de equipos</p>
             </div>
 
-            <a href="{{ route('categorias.create') }} "
-                class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva categorías
-            </a>
+            <div class="flex items-center gap-4">
+
+                <a href="{{ route('dashboard') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la
+                    página principal
+                </a>
+
+                <a href="{{ route('categorias.create') }} "
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva
+                    categorías
+                </a>
+            </div>
+
         </div>
 
         @if(session('success'))
@@ -36,11 +46,13 @@
                         <td class="p-4 flex gap-3 flex-wrap"><a href="{{ route('categorias.edit', $categoria) }}"
                                 class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar</a>
 
-                            <form action="{{ route('categorias.destroy', $categoria) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar esta categoría?');">
+                            <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
+                                onsubmit="return confirm('¿Seguro que quieres eliminar esta categoría?');">
                                 @csrf
                                 @method('DELETE')
 
-                                <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar
+                                <button type="submit"
+                                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar
                                 </button>
                             </form>
                         </td>

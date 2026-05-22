@@ -7,9 +7,19 @@
                 <p class="text-slate-600 mt-2">Administra los departamentos de la empresa</p>
             </div>
 
-            <a href="{{ route('departamentos.create') }}"
-                class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-semibold">Nuevo
-                departamento</a>
+            <div class="flex items-center gap-4">
+
+                <a href="{{ route('dashboard') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a
+                    la página principal
+                </a>
+
+                <a href="{{ route('departamentos.create') }}"
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-semibold">Nuevo
+                    departamento</a>
+            </div>
+
+
         </div>
 
         @if(session('success'))
@@ -41,7 +51,8 @@
                                     @csrf
                                     @method('DELETE')
 
-                                    <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar</button>
+                                    <button type="submit"
+                                        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar</button>
                                 </form>
                             </td>
 

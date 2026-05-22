@@ -9,17 +9,24 @@
                 <p class="text-slate-600 mt-2">Consulta y administra los equipos registrados.</p>
             </div>
 
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mt-6">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <div class="flex items-center gap-4">
+                @if(session('success'))
+                    <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mt-6">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-            @role('Administrador|Tecnico')
-            <a href="{{ route('equipos.create') }}"
-                class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nuevo equipo
-            </a>
-            @endrole
+                <a href="{{ route('dashboard') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la
+                    página principal
+                </a>
+
+                @role('Administrador|Tecnico')
+                <a href="{{ route('equipos.create') }}"
+                    class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nuevo equipo
+                </a>
+                @endrole
+            </div>
 
         </div>
 
@@ -27,12 +34,9 @@
 
             <div class="flex flex-col md:flex-row gap-4">
 
-                <input type="text" name="buscar" placeholder="Buscar por etiqueta, marca, modelo..."
-                    value="{{ $buscar }}"
-                    class="w-full md:w-[420px] bg-white border border-slate-300 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="text" name="buscar" placeholder="Buscar por etiqueta, marca, modelo..." value="{{ $buscar }}" class="w-full md:w-[420px] bg-white border border-slate-300 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
-                <select name="estado"
-                    class="w-full md:w-56 bg-white border border-slate-300 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select name="estado" class="w-full md:w-56 bg-white border border-slate-300 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                     <option value="">Todos los estados</option>
 

@@ -37,7 +37,7 @@
                 @endrole
 
                 <a href="{{ route('equipos.index') }}"
-                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a equipos
                 </a>
 
             </div>

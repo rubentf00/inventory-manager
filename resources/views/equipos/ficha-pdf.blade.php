@@ -82,12 +82,12 @@
         <tr>
             <th>Estado</th>
             <td class="estado">{{ [
-    'en_uso' => 'En uso',
-    'en_almacen' => 'En almacén',
-    'en_reparacion' => 'En reparación',
-    'baja' => 'Dado de baja',
-    'en_transito' => 'En tránsito',
-][$equipo->estado] ?? $equipo->estado }}</td>
+                'en_uso' => 'En uso',
+                'en_almacen' => 'En almacén',
+                'en_reparacion' => 'En reparación',
+                'baja' => 'Dado de baja',
+             'en_transito' => 'En tránsito',
+            ][$equipo->estado] ?? $equipo->estado }}</td>
         </tr>
 
         <tr>
