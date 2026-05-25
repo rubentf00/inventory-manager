@@ -30,7 +30,7 @@ class InformeController extends Controller
                         ->orWhere('categoria', 'like', "%buscar%")
                         ->orWhere('marca', 'like', "%buscar%")
                         ->orWhere('modelo', 'like', "%buscar%")
-                        ->orWhere('estado', 'like', "%buscar");
+                        ->orWhere('estado', 'like', "%buscar%");
                 });
             })
             ->when($request->estado, function ($query) use ($request) {

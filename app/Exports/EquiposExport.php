@@ -24,12 +24,12 @@ class EquiposExport implements FromCollection, WithHeadings
                 $buscar = $this->request->buscar;
 
                 $query->where(function ($q) use ($buscar) {
-                    $q->where('etiqueta', 'like', "%$buscar")
-                        ->orWhere('numero_serie', 'like', "%$buscar")
-                        ->orWhere('categoria', 'like', "%$buscar")
-                        ->orWhere('marca', 'like', "%$buscar")
-                        ->orWhere('modelo', 'like', "%$buscar")
-                        ->orWhere('estado', 'like', "%$buscar");
+                    $q->where('etiqueta', 'like', "%$buscar%")
+                        ->orWhere('numero_serie', 'like', "%$buscar%")
+                        ->orWhere('categoria', 'like', "%$buscar%")
+                        ->orWhere('marca', 'like', "%$buscar%")
+                        ->orWhere('modelo', 'like', "%$buscar%")
+                        ->orWhere('estado', 'like', "%$buscar%");
                 });
             })
             ->when($this->request->estado, function ($query) {
