@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/informes/equipos/pdf', [InformeController::class, 'exportPdf'])->name('informes.equipos.pdf');
         Route::get('/equipos/{equipo}/export/pdf', [EquipoController::class, 'exportarFichaPdf'])->name('equipos.ficha.pdf');
         Route::get('/equipos/{equipo}/export/excel', [EquipoController::class, 'exportarFichaExcel'])->name('equipos.ficha.excel');
+        Route::get('/equipos/{equipo}/qr', [EquipoController::class, 'descargarQr'])->name('equipos.qr');
     });
 
     Route::get('/equipos/{equipo}', [EquipoController::class, 'show'])->name('equipos.show');

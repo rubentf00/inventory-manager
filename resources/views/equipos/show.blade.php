@@ -44,19 +44,36 @@
         </div>
 
         @role('Administrador|Tecnico')
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm mb-8">
 
-        <div class="flex gap-4 mb-8">
+            <div class="flex flex-wrap items-center justify-center gap-6">
 
-            <a href="{{ route('equipos.ficha.excel', $equipo) }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl">
-                Exportar Excel
-            </a>
+                <div class="flex items-center gap-3">
 
-            <a href="{{ route('equipos.ficha.pdf', $equipo) }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl">
-                Exportar PDF
-            </a>
+                    <a href="{{ route('equipos.ficha.excel', $equipo) }}"
+                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">Excel
+                    </a>
+
+                    <a href="{{ route('equipos.ficha.pdf', $equipo) }}"
+                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">PDF
+                    </a>
+
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="text-center">
+                        <div class="bg-white p-2 border border-slate-200 rounded-xl inline-block">
+                            {!! QrCode::format('svg')->size(90)->generate(route('equipos.show', $equipo)) !!}
+                        </div>
+
+                        <a href="{{ route('equipos.qr', $equipo) }}"
+                            class="mt-3 inline-block text-sm bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl transition">Descargar QR
+                        </a>
+                    </div>
+                </div>
+            </div>
 
         </div>
-
         @endrole
 
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
@@ -66,7 +83,8 @@
                     <th class="text-left bg-slate-100 p-4 w-1/3">Foto del equipo</th>
                     <td class="p-4">
                         @if($equipo->foto)
-                            <img src="{{ asset('storage/' . $equipo->foto) }}" alt="Foto del equipo" class="w-48 rounded-xl border border-slate-300 shadow">
+                            <img src="{{ asset('storage/' . $equipo->foto) }}" alt="Foto del equipo"
+                                class="w-48 rounded-xl border border-slate-300 shadow">
                         @else
                             Sin foto
                         @endif

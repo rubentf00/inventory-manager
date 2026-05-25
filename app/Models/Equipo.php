@@ -11,6 +11,7 @@ use App\Models\User;
  * @property int|null $empleado_id
  * @property string $etiqueta
  * @property string $estado
+ * @property string|null $foto
  */
 class Equipo extends Model
 {
@@ -42,4 +43,5 @@ class Equipo extends Model
     {
         return $this->hasMany(Transfer::class);
     }
+
 }

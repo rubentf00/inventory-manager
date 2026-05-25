@@ -12,6 +12,10 @@ use App\Models\Departamento;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\EquipoFichaExport;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\EquipoAsignado;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class EquipoController extends Controller
 {
@@ -55,7 +59,7 @@ class EquipoController extends Controller
             ->orderBy('etiqueta')
             ->get();
 
-        $empleados = User::role('Empleado')->orderBy('name')->get();
+        $empleados = User::role(['Empleado', 'Tecnico'])->orderBy('name')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
@@ -89,7 +93,7 @@ class EquipoController extends Controller
             'estado' => 'nullable|string',
             'empleado_id' => 'nullable|exists:users,id',
             'ubicacion' => 'nullable|string|max:255',
-            'departamento' => 'required|string|max:255',
+            'departamento' => 'nullable|string|max:255',
             'fecha_compra' => 'nullable|date',
             'precio' => 'nullable|numeric',
             'garantia_meses' => 'nullable|integer',
@@ -102,8 +106,6 @@ class EquipoController extends Controller
         if ($request->hasFile('foto')) {
             $foto = $request->file('foto')->store('equipos', 'public');
         }
-
-
 
         $equipo = Equipo::create([
             'etiqueta' => $request->etiqueta,
@@ -123,6 +125,7 @@ class EquipoController extends Controller
         ]);
 
         if ($equipo->empleado_id) {
+
             Transfer::create([
                 'equipo_id' => $equipo->getKey(),
                 'from_user_id' => null,
@@ -130,6 +133,9 @@ class EquipoController extends Controller
                 'motivo' => 'Asignación inicial del equipo',
                 'fecha_traspaso' => now(),
             ]);
+
+            Mail::to($equipo->empleado->email)
+                ->send(new EquipoAsignado($equipo, auth()->user()));
         }
 
         return redirect()
@@ -139,6 +145,11 @@ class EquipoController extends Controller
 
     public function show(Equipo $equipo)
     {
+
+        if (auth()->user()->hasRole('Empleado') && $equipo->empleado_id !== auth()->id()) {
+            abort(403);
+        }
+
         $equipo->load([
             'empleado',
             'transfers.fromUser',
@@ -175,7 +186,7 @@ class EquipoController extends Controller
             'estado' => 'required|string',
             'empleado_id' => 'nullable|exists:users,id',
             'ubicacion' => 'nullable|string|max:255',
-            'departamento' => 'required|string|max:255',
+            'departamento' => 'nullable|string|max:255',
             'fecha_compra' => 'nullable|date',
             'precio' => 'nullable|numeric',
             'garantia_meses' => 'nullable|integer',
@@ -184,9 +195,17 @@ class EquipoController extends Controller
         ]);
 
         $foto = $equipo->foto;
+
         if ($request->hasFile('foto')) {
+
+            if ($equipo->foto) {
+                Storage::disk('public')->delete($equipo->foto);
+            }
+
             $foto = $request->file('foto')->store('equipos', 'public');
         }
+
+        $empleadoAnterior = $equipo->empleado_id;
 
         $equipo->update([
             'etiqueta' => $request->etiqueta,
@@ -204,6 +223,23 @@ class EquipoController extends Controller
             'observaciones' => $request->observaciones,
             'foto' => $foto,
         ]);
+
+        if ($empleadoAnterior != $equipo->empleado_id) {
+
+            Transfer::create([
+                'equipo_id' => $equipo->getKey(),
+                'from_user_id' => $empleadoAnterior,
+                'to_user_id' => $equipo->empleado_id,
+                'motivo' => 'Cambio de empleado asignado desde edición',
+                'fecha_traspaso' => now(),
+            ]);
+
+            if ($equipo->empleado_id) {
+
+                Mail::to($equipo->empleado->email)
+                    ->send(new EquipoAsignado($equipo, auth()->user()));
+            }
+        }
 
         return redirect()
             ->route('equipos.show', $equipo)
@@ -269,4 +305,18 @@ class EquipoController extends Controller
             'ficha-equipo-' . $equipo->etiqueta . '.xlsx',
         );
     }
+
+    public function descargarQr(Equipo $equipo)
+{
+    $qr = QrCode::format('svg')
+        ->size(400)
+        ->generate(route('equipos.show', $equipo));
+
+    return response($qr)
+        ->header('Content-Type', 'image/svg+xml')
+        ->header(
+            'Content-Disposition',
+            'attachment; filename="qr-equipo-' . $equipo->etiqueta . '.svg"'
+        );
+}
 }
