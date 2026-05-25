@@ -6,7 +6,7 @@
     <li><strong>Etiqueta:</strong>{{ $equipo->etiqueta }}</li>
     <li><strong>Categoría:</strong>{{ $equipo->categoria }}</li>
     <li><strong>Marca:</strong>{{ $equipo->marca ?? 'Sin indicar'}}</li>
-    <li><strong>Modelo:</strong>{{ $equipo->modelo 'Sin indicar'}}</li>
+    <li><strong>Modelo:</strong>{{ $equipo->modelo ?? 'Sin indicar'}}</li>
     <li><strong>Número de serie:</strong>{{ $equipo->numero_serie ?? 'Sin indicar'}}</li>
 </ul>
 

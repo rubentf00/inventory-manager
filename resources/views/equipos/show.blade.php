@@ -64,11 +64,11 @@
                     <div class="text-center">
                         <div class="bg-white p-2 border border-slate-200 rounded-xl inline-block">
                             {!! QrCode::format('svg')->size(90)->generate(route('equipos.show', $equipo)) !!}
-                        </div>
-
-                        <a href="{{ route('equipos.qr', $equipo) }}"
+                            <a href="{{ route('equipos.qr', $equipo) }}"
                             class="mt-3 inline-block text-sm bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl transition">Descargar QR
                         </a>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -176,6 +176,8 @@
             </table>
         </div>
 
+        @role('Administrador|Tecnico')
+
         <div class="mt-10 bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
 
             <h2 class="text-2xl font-bold mb-6">Historial de traspasos</h2>
@@ -233,6 +235,7 @@
             @endforelse
 
         </div>
+        @endrole
     </div>
 
 </x-app-layout>

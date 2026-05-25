@@ -45,6 +45,32 @@
             text-align: right;
             color: #64748b;
         }
+
+        .historial-title {
+            margin-top: 40px;
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom 2px solid #cbd5e1;
+            padding-bottom: 8px;
+        }
+
+        .historial-table {
+            margin-top: 10px;
+        }
+
+
+        .historial-table thead {
+            background: #f8fafc
+        }
+
+        .historial-table tbody tr:nth-clid(even) {
+            background: #f8fafc;
+        }
+
+        .historial-table th {
+            background: #f1f5f9;
+        }
+
     </style>
 </head>
 
@@ -138,6 +164,33 @@
 
     </table>
 
+    @if($equipo->transfers->count())
+        <h2 class="historial-title">Historial de traspasos</h2>
+        <table class="historial-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>De</th>
+                    <th>A</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach($equipo->transfers as $transfer)
+                    <tr>
+                        <td> {{ \Carbon\Carbon::parse($transfer->fecha_traspaso)->format('d/m/Y') }}</td>
+                        <td> {{ $transfer->fromUser->name ?? 'Almacén' }}</td>
+                        <td> {{ $transfer->toUser->name ?? 'Almacén'}}</td>
+                        <td> {{ $transfer->motivo ?? 'Sin especificar'}}</td>
+                    </tr>
+                @endforeach 
+            </tbody
+        </table>
+    @endif
+
+    <br><br><br><br>
+    
     <div class="footer">
         Generado el {{ now()->format('d/m/Y H:i') }}
     </div>

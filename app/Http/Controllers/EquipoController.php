@@ -307,16 +307,16 @@ class EquipoController extends Controller
     }
 
     public function descargarQr(Equipo $equipo)
-{
+    {
     $qr = QrCode::format('svg')
         ->size(400)
         ->generate(route('equipos.show', $equipo));
 
     return response($qr)
-        ->header('Content-Type', 'image/svg+xml')
+        ->header('Content-Type', 'image/svg')
         ->header(
             'Content-Disposition',
             'attachment; filename="qr-equipo-' . $equipo->etiqueta . '.svg"'
         );
-}
+    }
 }

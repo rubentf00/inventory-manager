@@ -14,10 +14,13 @@ class TransferController extends Controller
 {
     public function create(Equipo $equipo)
     {
-        $empleados = User::role('Empleado')
+        $empleados = User::whereHas('roles', function ($query) {
+            $query->whereIn('name', ['Empleado', 'Tecnico']);
+        })
             ->where('id', '!=', $equipo->empleado_id)
             ->orderBy('name')
             ->get();
+
         return view('transfers.create', compact('equipo', 'empleados'));
     }
 
