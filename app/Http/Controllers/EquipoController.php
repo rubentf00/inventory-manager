@@ -134,8 +134,12 @@ class EquipoController extends Controller
                 'fecha_traspaso' => now(),
             ]);
 
-            Mail::to($equipo->empleado->email)
-                ->send(new EquipoAsignado($equipo, auth()->user()));
+            try {
+                Mail::to($equipo->empleado->email)
+                    ->send(new EquipoAsignado($equipo, auth()->user()));
+            } catch (\Exception $e) {
+                // El equipo se guarda aunque falle el envío del email
+            }
         }
 
         return redirect()
@@ -213,7 +217,9 @@ class EquipoController extends Controller
             'categoria' => $request->categoria,
             'marca' => $request->marca,
             'modelo' => $request->modelo,
-            'estado' => $request->estado,
+            'estado' => $request->empleado_id
+                ? 'en_uso'
+                : ($request->estado === 'en_uso' ? 'en_almacen' : $request->estado),
             'empleado_id' => $request->empleado_id,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
@@ -235,10 +241,13 @@ class EquipoController extends Controller
             ]);
 
             if ($equipo->empleado_id) {
-
-                Mail::to($equipo->empleado->email)
-                    ->send(new EquipoAsignado($equipo, auth()->user()));
-            }
+                try {
+                    Mail::to($equipo->empleado->email)
+                        ->send(new EquipoAsignado($equipo, auth()->user()));
+                } catch (\Exception $e) {
+                    // El equipo se guarda aunque falle el envío del email
+                }
+            }     
         }
 
         return redirect()
@@ -266,7 +275,7 @@ class EquipoController extends Controller
     public function restore(Equipo $equipo)
     {
         $equipo->update([
-            'estado' => 'en_uso',
+            'estado' => $equipo->empleado_id ? 'en_uso' : 'en_almacen',
         ]);
 
         return redirect()
@@ -278,7 +287,7 @@ class EquipoController extends Controller
     public function confirmarLlegada(Equipo $equipo)
     {
         $equipo->update([
-            'estado' => 'en_uso',
+            'estado' => $equipo->empleado_id ? 'en_uso' : 'en_almacen',
         ]);
 
         return redirect()
@@ -308,15 +317,15 @@ class EquipoController extends Controller
 
     public function descargarQr(Equipo $equipo)
     {
-    $qr = QrCode::format('svg')
-        ->size(400)
-        ->generate(route('equipos.show', $equipo));
+        $qr = QrCode::format('svg')
+            ->size(400)
+            ->generate(route('equipos.show', $equipo));
 
-    return response($qr)
-        ->header('Content-Type', 'image/svg')
-        ->header(
-            'Content-Disposition',
-            'attachment; filename="qr-equipo-' . $equipo->etiqueta . '.svg"'
-        );
+        return response($qr)
+            ->header('Content-Type', 'image/svg')
+            ->header(
+                'Content-Disposition',
+                'attachment; filename="qr-equipo-' . $equipo->etiqueta . '.svg"'
+            );
     }
 }

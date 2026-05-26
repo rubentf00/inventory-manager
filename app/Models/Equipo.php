@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
+use App\Models\Categoria;
+use App\Models\Sede;
+use App\Models\Departamento;
 
 /**
  * @property int $id
@@ -32,6 +35,9 @@ class Equipo extends Model
         'garantia_meses',
         'observaciones',
         'foto',
+        'categoria_id',
+        'sede_id',
+        'departamento_id',
     ];
 
     public function empleado()
@@ -42,6 +48,21 @@ class Equipo extends Model
     public function transfers()
     {
         return $this->hasMany(Transfer::class);
+    }
+
+    public function categoriaRel()
+    {
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
+
+    public function sede()
+    {
+        return $this->belongsTo(Sede::class, 'sede_id');
+    }
+
+    public function departamentoRel()
+    {
+        return $this->belongsTo(Departamento::class, 'departamento_id');
     }
 
 }

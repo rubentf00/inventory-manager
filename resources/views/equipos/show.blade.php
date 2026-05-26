@@ -83,8 +83,7 @@
                     <th class="text-left bg-slate-100 p-4 w-1/3">Foto del equipo</th>
                     <td class="p-4">
                         @if($equipo->foto)
-                            <img src="{{ asset('storage/' . $equipo->foto) }}" alt="Foto del equipo"
-                                class="w-48 rounded-xl border border-slate-300 shadow">
+                            <img src="{{ asset('storage/' . $equipo->foto) }}" alt="Foto del equipo" class="w-48 rounded-xl border border-slate-300 shadow">
                         @else
                             Sin foto
                         @endif
@@ -93,7 +92,7 @@
 
                 <tr class="border-b">
                     <th class="text-left bg-slate-100 p-4 w-1/3">Etiqueta interna</th>
-                    <td class="p-4">{{ $equipo->etiqueta }}</td>
+                    <td class="p-4">{{ $equipo->etiqueta ?? 'Sin indicar'}}</td>
                 </tr>
 
                 <tr class="border-b">
@@ -103,7 +102,7 @@
 
                 <tr class="border-b">
                     <th class="text-left bg-slate-100 p-4 w-1/3">Categoría</th>
-                    <td class="p-4">{{ $equipo->categoria }}</td>
+                    <td class="p-4">{{ $equipo->categoria ?? 'Sin indicar'}}</td>
                 </tr>
 
                 <tr class="border-b">

@@ -98,6 +98,19 @@ class UserController extends Controller
 
     public function destroy(User $usuario)
     {
+        if ($usuario->id === auth()->id()) {
+            return redirect()
+                ->route('usuarios.index')
+                ->with('error', 'No puedes eliminar tu propio usuario.');
+        }
+
+        $admins = User::role('Administrador')->count();
+        if ($usuario->hasRole('Administrador') && $admins <= 1) {
+            return redirect()
+                ->route('usuarios.index')
+                ->with('error', 'No puedes eliminar al único administrador del sistema.');
+        }
+
         $usuario->delete();
 
         return redirect()

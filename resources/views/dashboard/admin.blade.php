@@ -127,7 +127,7 @@
         </div>
     </a>
 
-    <a href="{{ route('informes.equipos.pdf') }}"
+    <a href="{{ route('equipos.index') }}"
         class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
 
         <div class="w-14 h-14 mb-5 text-rose-500">

@@ -50,7 +50,6 @@
                 <th>Fecha compra</th>
                 <th>Precio</th>
                 <th>Garantia</th>
-                </th>
             </tr>
         </thead>
 

@@ -25,12 +25,12 @@ class InformeController extends Controller
                 $buscar = $request->buscar;
 
                 $query->where(function ($q) use ($buscar) {
-                    $q->where('etiqueta', 'like', "%buscar%")
-                        ->orWhere('numero_serie', 'like', "%buscar%")
-                        ->orWhere('categoria', 'like', "%buscar%")
-                        ->orWhere('marca', 'like', "%buscar%")
-                        ->orWhere('modelo', 'like', "%buscar%")
-                        ->orWhere('estado', 'like', "%buscar%");
+                    $q->where('etiqueta', 'like', "%{$buscar}%")
+                        ->orWhere('numero_serie', 'like', "%{$buscar}%")
+                        ->orWhere('categoria', 'like', "%{$buscar}%")
+                        ->orWhere('marca', 'like', "%{$buscar}%")
+                        ->orWhere('modelo', 'like', "%{$buscar}%")
+                        ->orWhere('estado', 'like', "%{$buscar}%");
                 });
             })
             ->when($request->estado, function ($query) use ($request) {
@@ -45,5 +45,5 @@ class InformeController extends Controller
         $pdf = Pdf::loadView('informes.equipos_pdf', compact('equipos'));
 
         return $pdf->download('informe_equipos.pdf');
-    }      
+    }
 }

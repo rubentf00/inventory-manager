@@ -6,6 +6,8 @@ use App\Models\Equipo;
 use App\Models\Transfer;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\EquipoAsignado;
 
 /**
  * @property int|null $empleado_id
@@ -48,6 +50,16 @@ class TransferController extends Controller
             'empleado_id' => $toUserId,
             'estado' => $toUserId ? 'en_transito' : 'en_almacen',
         ]);
+
+        if ($toUserId) {
+            $equipo->load('empleado');
+            try {
+                Mail::to($equipo->empleado->email)
+                    ->send(new EquipoAsignado($equipo, auth()->user()));
+            } catch (\Exception $e) {
+                \Log::warning('No se puede enviar el email de asignación: ' . $e->getMessage());
+            }
+        }
 
         return redirect()
             ->route('equipos.show', $equipo)

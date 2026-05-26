@@ -33,7 +33,7 @@
 
             <div>
                 <label class="block font-semibold mb-2">Categoría</label>
-                <select name="categoria" class="w-full border rounded-xl px-4 py-3 required">
+                <select name="categoria" class="w-full border rounded-xl px-4 py-3" required>
                     <option value="">Selecciona una categoría</option>
                     @foreach ($categorias as $categoria)
                         <option value="{{ $categoria->nombre }}" {{ old('categoria', $equipo->categoria) == $categoria->nombre ? 'selected' : '' }}>
@@ -102,13 +102,15 @@
             <div class="grid md:grid-cols-2 gap-5 mt-4">
                 <div>
                     <label class="block font-semibold mb-2">Ubicación</label>
-                    <input type="text" name="ubicacion" id="ubicacion" value="{{ old('ubicacion', $equipo->ubicacion) }}"
+                    <input type="text" name="ubicacion" id="ubicacion"
+                        value="{{ old('ubicacion', $equipo->ubicacion) }}"
                         class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
 
                 <div>
                     <label class="block font-semibold mb-2">Departamento</label>
-                    <input type="text" name="departamento" id="departamento" value="{{ old('departamento', $equipo->departamento) }}"
+                    <input type="text" name="departamento" id="departamento"
+                        value="{{ old('departamento', $equipo->departamento) }}"
                         class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
             </div>

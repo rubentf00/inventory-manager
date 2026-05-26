@@ -4,8 +4,8 @@ namespace App\Models;
 
 use App\Models\Equipo;
 use Spatie\Permission\Traits\HasRoles;
-
-
+use App\Models\Sede;
+use App\Models\Departamento;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -26,6 +26,8 @@ class User extends Authenticatable
         'password',
         'ubicacion',
         'departamento',
+        'sede_id',
+        'departamento_id',
     ];
 
     public function equipos()
@@ -54,5 +56,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function sede()
+    {
+        return $this->belongsTo(Sede::class, 'sede_id');
+    }
+
+    public function departamentoRel()
+    {
+        return $this->belongsTo(Departamento::class, 'departamento_id');
     }
 }

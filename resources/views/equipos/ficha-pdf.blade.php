@@ -50,7 +50,7 @@
             margin-top: 40px;
             margin-bottom: 15px;
             font-size: 22px;
-            border-bottom 2px solid #cbd5e1;
+            border-bottom: 2px solid #cbd5e1;
             padding-bottom: 8px;
         }
 
@@ -63,14 +63,13 @@
             background: #f8fafc
         }
 
-        .historial-table tbody tr:nth-clid(even) {
+        .historial-table tbody tr:nth-child(even) {
             background: #f8fafc;
         }
 
         .historial-table th {
             background: #f1f5f9;
         }
-
     </style>
 </head>
 
@@ -80,13 +79,15 @@
 
     <table>
 
-        <th>Foto del equipo</th>
-        <td>
-            @if($equipo->foto)
-                <img src="{{ public_path('storage/' . $equipo->foto) }}" style="width: 180px; height: auto">
-            @endif
-        </td>
-        
+        <tr>
+            <th>Foto del equipo</th>
+            <td>
+                @if($equipo->foto)
+                    <img src="{{ public_path('storage/' . $equipo->foto) }}" style="width: 180px; height: auto">
+                @endif
+            </td>
+        </tr>
+
         <tr>
             <th>Etiqueta interna</th>
             <td>{{ $equipo->etiqueta }}</td>
@@ -115,12 +116,12 @@
         <tr>
             <th>Estado</th>
             <td class="estado">{{ [
-                'en_uso' => 'En uso',
-                'en_almacen' => 'En almacén',
-                'en_reparacion' => 'En reparación',
-                'baja' => 'Dado de baja',
-             'en_transito' => 'En tránsito',
-            ][$equipo->estado] ?? $equipo->estado }}</td>
+    'en_uso' => 'En uso',
+    'en_almacen' => 'En almacén',
+    'en_reparacion' => 'En reparación',
+    'baja' => 'Dado de baja',
+    'en_transito' => 'En tránsito',
+][$equipo->estado] ?? $equipo->estado }}</td>
         </tr>
 
         <tr>
@@ -164,7 +165,7 @@
 
     </table>
 
-    @if($equipo->transfers->count())
+    @if($equipo->transfers && $equipo->transfers->count())
         <h2 class="historial-title">Historial de traspasos</h2>
         <table class="historial-table">
             <thead>
@@ -184,13 +185,13 @@
                         <td> {{ $transfer->toUser->name ?? 'Almacén'}}</td>
                         <td> {{ $transfer->motivo ?? 'Sin especificar'}}</td>
                     </tr>
-                @endforeach 
-            </tbody
+                @endforeach
+            </tbody>
         </table>
     @endif
 
     <br><br><br><br>
-    
+
     <div class="footer">
         Generado el {{ now()->format('d/m/Y H:i') }}
     </div>

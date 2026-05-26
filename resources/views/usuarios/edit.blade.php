@@ -8,7 +8,7 @@
         </div>
 
         @if($errors->any())
-            <div class="bg-red-100 border border-red-300 text-red-700 px5 py-4 rounded-xl mb-6">
+            <div class="bg-red-100 border border-red-300 text-red-700 px-5 py-4 rounded-xl mb-6">
                 <ul class="list-disc pl-5">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -74,7 +74,8 @@
             <div>
                 <label class="block font-semibold mb-2">Departamento</label>
 
-                <select name="departamento" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select name="departamento"
+                    class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                     <option value="">Selecciona un departamento</option>
 

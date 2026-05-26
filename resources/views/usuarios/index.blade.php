@@ -11,7 +11,9 @@
 
             <div class="flex items-center gap-4">
 
-                <a href="{{ route('dashboard') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la página principal
+                <a href="{{ route('dashboard') }}"
+                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la
+                    página principal
                 </a>
 
                 <a href="{{ route('usuarios.create') }}"
@@ -27,6 +29,12 @@
                 {{ session('success') }}
             </div>
 
+        @endif
+
+        @if(session('error'))
+            <div class="bg-red-100 border border-red-300 text-red-700 px-5 py-4 rounded-xl mb-6">
+                {{ session('error') }}
+            </div>
         @endif
 
         <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200">
