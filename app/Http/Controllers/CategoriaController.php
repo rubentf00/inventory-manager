@@ -7,11 +7,19 @@ use Illuminate\Http\Request;
 
 class CategoriaController extends Controller
 {
-   
-    public function index()
+
+    public function index(Request $request)
     {
-        $categorias = Categoria::orderBy('nombre')->get();
-        return view('categorias.index', compact('categorias'));
+        $buscar = $request->input('buscar');
+
+        $categorias = Categoria::when($buscar, function ($query) use ($buscar) {
+            $query->where('nombre', 'like', "%$buscar%")
+                ->orWhere('observaciones', 'like', "%$buscar%");
+        })
+            ->orderBy('nombre')
+            ->get();
+
+        return view('categorias.index', compact('categorias', 'buscar'));
     }
 
     /**
@@ -54,7 +62,7 @@ class CategoriaController extends Controller
      */
     public function edit(Categoria $categoria)
     {
-        return view ('categorias.edit', compact('categoria'));
+        return view('categorias.edit', compact('categoria'));
     }
 
     /**

@@ -10,10 +10,46 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $usuarios = User::with('roles')->orderBy('name')->get();
-        return view('usuarios.index', compact('usuarios'));
+        $buscar = $request->input('buscar');
+        $rol = $request->input('rol');
+        $ubicacion = $request->input('ubicacion');
+        $departamento = $request->input('departamento');
+
+        $usuarios = User::with('roles')
+            ->when($buscar, function ($query) use ($buscar) {
+                $query->where(function ($q) use ($buscar) {
+                    $q->where('name', 'like', "%$buscar%")
+                        ->orWhere('email', 'like', "%$buscar%");
+                });
+            })
+            ->when($rol, function ($query) use ($rol) {
+                $query->role($rol);
+            })
+            ->when($ubicacion, function ($query) use ($ubicacion) {
+                $query->where('ubicacion', $ubicacion);
+            })
+            ->when($departamento, function ($query) use ($departamento) {
+                $query->where('departamento', $departamento);
+            })
+            ->orderBy('name')
+            ->get();
+
+        $roles = ['Administrador', 'Tecnico', 'Empleado'];
+        $ubicaciones = Sede::orderBy('nombre')->get();
+        $departamentos = Departamento::orderBy('nombre')->get();
+
+        return view('usuarios.index', compact(
+            'usuarios',
+            'buscar',
+            'rol',
+            'roles',
+            'ubicacion',
+            'ubicaciones',
+            'departamento',
+            'departamentos'
+        ));
     }
 
     public function create()

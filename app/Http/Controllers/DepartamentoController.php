@@ -7,11 +7,18 @@ use Illuminate\Http\Request;
 
 class DepartamentoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $departamentos = Departamento::orderBy('nombre')->get();
+        $buscar = $request->input('buscar');
 
-        return view('departamentos.index', compact('departamentos'));
+        $departamentos = Departamento::when($buscar, function ($query) use ($buscar) {
+            $query->where('nombre', 'like', "%$buscar%")
+                ->orWhere('observaciones', 'like', "%$buscar%");
+        })
+            ->orderBy('nombre')
+            ->get();
+
+        return view('departamentos.index', compact('departamentos', 'buscar'));
     }
 
     public function create()

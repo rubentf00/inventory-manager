@@ -5,8 +5,8 @@
         <div class="flex justify-between items-center mb-10">
 
             <div>
-                <h1 class="text-4xl font-bold">Gestión de equipos</h1>
-                <p class="text-slate-600 mt-2">Consulta y administra los equipos registrados.</p>
+                <h1 class="text-4xl font-bold text-slate-900 dark:text-white">Gestión de equipos</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">Consulta y administra los equipos registrados.</p>
             </div>
 
             <div class="flex items-center gap-4">
@@ -17,8 +17,8 @@
                 @endif
 
                 <a href="{{ route('dashboard') }}"
-                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la
-                    página principal
+                    class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white px-5 py-3 rounded-xl transition">
+                    Volver a la página principal
                 </a>
 
                 @role('Administrador|Tecnico')
@@ -32,20 +32,23 @@
 
         <div class="flex gap-6 items-start">
             <aside
-                class="w-52 shrink-0 bg-white border border-slate-200 rounded-2xl shadow-lg p-6 pt-8 h-fit sticky top-24">
-                <h2 class="text-2xl font-bold text-center mb-8">Filtros</h2>
+                class="w-52 shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg p-6 pt-8 h-fit sticky top-24 transition-colors">
+                <h2 class="text-2xl font-bold text-center mb-8 text-slate-900 dark:text-white">Filtros</h2>
                 <form method="GET" class="space-y-6">
                     <div>
-                        <label class="block font-semibold text-center mb-3">Buscar</label>
+                        <label
+                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Buscar</label>
                         <input type="text" name="buscar" value="{{ $buscar }}" placeholder="Etiqueta, marca..."
-                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-center mb-3">Estado</label>
+                        <label
+                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Estado</label>
                         <select name="estado"
-                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option value="">Todos los estados</option>
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <option class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="">Todos los
+                                estados</option>
                             <option value="en_uso" @selected($estado == 'en_uso')>En uso</option>
                             <option value="en_almacen" @selected($estado == 'en_almacen')>En almacén</option>
                             <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
@@ -56,9 +59,10 @@
 
                     @role('Administrador|Tecnico')
                     <div>
-                        <label class="block font-semibold text-center mb-3">Empleado</label>
+                        <label
+                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Empleado</label>
                         <select name="empleado_id"
-                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="">Todos los empleados</option>
                             @foreach($empleados as $empleado)
                                 <option value="{{ $empleado->id }}" @selected($empleadoId == $empleado->id)>
@@ -69,9 +73,10 @@
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-center mb-3">Ubicación</label>
+                        <label
+                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Ubicación</label>
                         <select name="ubicacion"
-                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="">Todas las ubicaciones</option>
                             @foreach($ubicaciones as $ubi)
                                 <option value="{{ $ubi->nombre }}" @selected($ubicacion == $ubi->nombre)>
@@ -82,9 +87,10 @@
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-center mb-3">Departamento</label>
+                        <label
+                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Departamento</label>
                         <select name="departamento"
-                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="">Todos los departamentos</option>
                             @foreach($departamentos as $dep)
                                 <option value="{{ $dep->nombre }}" @selected($departamento == $dep->nombre)>{{ $dep->nombre }}
@@ -122,11 +128,12 @@
 
                 @endrole
 
-                <div class="bg-white rounded-2xl shadow-lg overflow-x-auto border border-slate-200">
+                <div
+                    class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-x-auto border border-slate-200 dark:border-slate-700 transition-colors">
 
                     <table class="w-full min-w-[1100px]">
 
-                        <thead class="bg-slate-100">
+                        <thead class="bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white">
 
                             <tr>
                                 <th class="p-4 text-left">Etiqueta</th>
@@ -144,40 +151,50 @@
                             @forelse($equipos as $equipo)
 
                                 <tr
-                                    class="border-b hover:bg-slate-50 transition {{ $equipo->estado == 'baja' ? 'opacity-50' : '' }}">
-
-                                    <td class="p-4 font-semibold">{{ $equipo->etiqueta }}</td>
+                                    class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition {{ request('destacado') == $equipo->id ? 'bg-green-100 dark:bg-green-900/40 ring-2 ring-green-400' : '' }}">
+                                    <td class="p-4 font-semibold text-slate-900 dark:text-white">{{ $equipo->etiqueta }}
+                                    </td>
                                     <td class="p-4">{{ $equipo->marca }}</td>
                                     <td class="p-4">{{ $equipo->modelo }}</td>
                                     <td class="p-4 w-[120px]">
 
                                         @if($equipo->estado == 'en_uso')
 
-                                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En uso</span>
+                                            <span
+                                                class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                uso</span>
 
                                         @elseif($equipo->estado == 'en_almacen')
 
-                                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En almacén</span>
+                                            <span
+                                                class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                almacén</span>
 
                                         @elseif($equipo->estado == 'en_reparacion')
 
-                                            <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En reparación</span>
+                                            <span
+                                                class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                reparación</span>
 
                                         @elseif($equipo->estado == 'en_transito')
 
-                                            <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En tránsito</span>
+                                            <span
+                                                class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                tránsito</span>
 
                                         @elseif($equipo->estado == 'baja')
 
-                                            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Baja</span>
+                                            <span
+                                                class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Baja</span>
 
                                         @endif
 
                                     </td>
 
-                                    <td class="p-4">{{ $equipo->empleado->name ?? 'Sin asignar' }}</td>
+                                    <td class="p-4 text-slate-900 dark:text-white">
+                                        {{ $equipo->empleado->name ?? 'Sin asignar' }}</td>
 
-                                    <td class="p-4">
+                                    <td class="p-4 text-slate-700 dark:text-slate-200">
                                         <div class="flex gap-2 flex-wrap">
                                             <a href="{{ route('equipos.show', $equipo) }}"
                                                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">Ver
@@ -241,7 +258,8 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="5" class="p-8 text-center text-slate-500">No hay equipos registrados.</td>
+                                    <td colspan="5" class="p-8 text-center text-slate-500 dark:text-slate-400">No hay
+                                        equipos registrados.</td>
                                 </tr>
 
                             @endforelse

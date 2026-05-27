@@ -3,11 +3,11 @@
         Administrador
     </span>
 
-    <h1 class="text-4xl font-bold text-gray-900 mt-4">
+    <h1 class="text-4xl font-bold text-slate-900 dark:text-white mt-4">
         Panel de administración
     </h1>
 
-    <p class="text-gray-500 mt-2 text-lg">
+    <p class="text-slate-600 dark:text-slate-400 mt-2 text-lg">
         Gestión completa del sistema de inventariado.
     </p>
 </div>
@@ -15,7 +15,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
     <a href="{{ route('equipos.index') }}"
-        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5 text-indigo-600">
 
@@ -23,11 +23,11 @@
 
         </div>
 
-        <h2 class="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition">
             Equipos
         </h2>
 
-        <p class="text-gray-500 mt-2 leading-relaxed">
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Crear, editar y borrar equipos del inventario.
         </p>
 
@@ -37,7 +37,7 @@
     </a>
 
     <a href="{{ route('usuarios.index') }}"
-        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        class="groupbg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5 text-green-600">
 
@@ -45,11 +45,11 @@
 
         </div>
 
-        <h2 class="text-xl font-bold text-gray-900 group-hover:text-green-600 transition">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-green-600 transition">
             Usuarios
         </h2>
 
-        <p class="text-gray-500 mt-2 leading-relaxed">
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Gestionar usuarios, roles y permisos del sistema.
         </p>
 
@@ -59,7 +59,7 @@
     </a>
 
     <a href="{{ route('categorias.index') }}"
-        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5 text-orange-500">
 
@@ -67,11 +67,11 @@
 
         </div>
 
-        <h2 class="text-xl font-bold text-gray-900 group-hover:text-orange-500 transition">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-orange-500 transition">
             Categorías
         </h2>
 
-        <p class="text-gray-500 mt-2 leading-relaxed">
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Administrar categorías y clasificación de equipos.
         </p>
 
@@ -82,7 +82,7 @@
 
 
     <a href="{{ route('sedes.index') }}"
-        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5 text-purple-600">
 
@@ -92,11 +92,11 @@
 
         </div>
 
-        <h2 class="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 transition">
             Ubicaciones
         </h2>
 
-        <p class="text-gray-500 mt-2 leading-relaxed">
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Gestionar sedes y ubicaciones físicas.
         </p>
 
@@ -106,7 +106,7 @@
     </a>
 
     <a href="{{ route('departamentos.index') }}"
-        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5 text-cyan-600">
 
@@ -114,11 +114,11 @@
 
         </div>
 
-        <h2 class="text-xl font-bold text-gray-900 group-hover:text-cyan-600 transition">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 transition">
             Departamentos
         </h2>
 
-        <p class="text-gray-500 mt-2 leading-relaxed">
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Crear, editar y organizar departamentos internos.
         </p>
 
@@ -128,7 +128,7 @@
     </a>
 
     <a href="{{ route('equipos.index') }}"
-        class="group bg-white rounded-3xl shadow-sm border border-gray-100 p-7 hover:shadow-xl hover:-translate-y-1 transition duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5 text-rose-500">
 
@@ -136,11 +136,11 @@
 
         </div>
 
-        <h2 class="text-xl font-bold text-gray-900 group-hover:text-rose-500 transition">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-rose-500 transition">
             Informes
         </h2>
 
-        <p class="text-gray-500 mt-2 leading-relaxed">
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Ver y exportar informes del inventario.
         </p>
 

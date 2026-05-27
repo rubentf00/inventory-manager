@@ -10,10 +10,19 @@ class SedeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $sedes = Sede::orderBy('nombre')->get();
-        return view('sedes.index', compact('sedes'));
+        $buscar = $request->input('buscar');
+        $sedes = Sede::when($buscar, function ($query) use ($buscar) {
+            $query->where('nombre', 'like', "%$buscar%")
+                ->orWhere('direccion', 'like', "%$buscar%")
+                ->orWhere('telefono', 'like', "%$buscar%")
+                ->orWhere('observaciones', 'like', "%$buscar%");
+        })
+        ->orderBy('nombre')
+        ->get();
+
+        return view('sedes.index', compact('sedes', 'buscar'));
     }
 
     /**

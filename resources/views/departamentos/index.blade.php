@@ -28,45 +28,84 @@
             </div>
         @endif
 
-        <div class="bg-white shadow-xl rounded-2xl overflow-hidden">
-            <table class="w-full">
-                <thead class="bg-slate-100">
-                    <tr>
-                        <th class="p-4 text-left">Nombre</th>
-                        <th class="p-4 text-left">Observaciones</th>
-                        <th class="p-4 text-left">Acciones</th>
-                    </tr>
-                </thead>
+        <div class="flex gap-6 items-start">
 
-                <tbody>
-                    @forelse($departamentos as $departamento)
-                        <tr class="border-b hover:bg-slate-50 transition">
-                            <td class="p-4 font-semibold">{{ $departamento->nombre }}</td>
-                            <td class="p-4">{{ $departamento->observaciones ?? '-' }}</td>
-                            <td class="p-4 flex gap-3 flex-wrap">
-                                <a href="{{ route('departamentos.edit', $departamento) }}"
-                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar</a>
-                                <form action="{{ route('departamentos.destroy', $departamento) }}" method="POST"
-                                    onsubmit="return confirm('¿Seguro que quieres eliminar este departamento?');">
-                                    @csrf
-                                    @method('DELETE')
+            <aside
+                class="w-52 shrink-0 bg-white border border-slate-200 rounded-2xl shadow-lg p-6 pt-8 h-fit sticky top-24">
 
-                                    <button type="submit"
-                                        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar</button>
-                                </form>
-                            </td>
+                <h2 class="text-2xl font-bold text-center mb-8">Filtros</h2>
 
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="p-6 text-center text-slate-500">No hay departamentos registrados</td>
-                        </tr>
-                    @endforelse
-                </tbody>
+                <form method="GET" class="space-y-6">
 
-            </table>
+                    <div>
+                        <label class="block font-semibold text-center mb-3">Buscar</label>
+
+                        <input type="text" name="buscar" value="{{ $buscar }}" placeholder="Nombre, observaciones..."
+                            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-2xl font-semibold transition shadow-md">
+                        Aplicar filtros
+                    </button>
+
+                    <a href="{{ route('departamentos.index') }}"
+                        class="block w-full bg-slate-900 text-white px-6 py-3 rounded-xl hover:bg-slate-800 transition text-center">
+                        Limpiar filtros
+                    </a>
+
+                </form>
+
+            </aside>
+
+            <section class="flex-1 min-w-0">
+
+                <div class="bg-white shadow-xl rounded-2xl overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-slate-100">
+                            <tr>
+                                <th class="p-4 text-left">Nombre</th>
+                                <th class="p-4 text-left">Observaciones</th>
+                                <th class="p-4 text-left">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @forelse($departamentos as $departamento)
+                                <tr class="border-b hover:bg-slate-50 transition {{ request('destacado') == $departamento->id ? 'bg-green-100 ring-2 ring-green-400' : '' }}">
+                                    <td class="p-4 font-semibold">{{ $departamento->nombre }}</td>
+                                    <td class="p-4">{{ $departamento->observaciones ?? '-' }}</td>
+                                    <td class="p-4 flex gap-3 flex-wrap">
+                                        <a href="{{ route('departamentos.edit', $departamento) }}"
+                                            class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar</a>
+                                        <form action="{{ route('departamentos.destroy', $departamento) }}" method="POST"
+                                            onsubmit="return confirm('¿Seguro que quieres eliminar este departamento?');">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar</button>
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="p-6 text-center text-slate-500">No hay departamentos registrados
+                                    </td>
+                                </tr>
+                            @endforelse
+                
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
 
         </div>
 
     </div>
+
 </x-app-layout>

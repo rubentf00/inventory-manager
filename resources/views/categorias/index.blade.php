@@ -1,72 +1,139 @@
 <x-app-layout>
-    <div class="max-w-7xl mx-auto p-8">
 
-        <div class="flex justify-between items-center mb-10">
-            <div>
-                <h1 class="text-4xl font-bold">Gestión de categorías</h1>
-                <p class="text-slate-600 mt-2">Administra las categorías de equipos</p>
+    <div class="min-h-screen bg-slate-100 dark:bg-slate-900">
+
+        <div class="max-w-7xl mx-auto p-8">
+
+            <div class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 class="text-4xl font-bold text-slate-900 dark:text-white">Gestión de categorías</h1>
+                    <p class="text-slate-600 dark:text-slate-400 mt-2">Administra las categorías de equipos</p>
+                </div>
+
+                <div class="flex items-center gap-4">
+
+                    <a href="{{ route('dashboard') }}"
+                        class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white px-5 py-3 rounded-xl transition">
+                        Volver a la página principal
+                    </a>
+
+                    <a href="{{ route('categorias.create') }}"
+                        class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">
+                        Nueva categoría
+                    </a>
+                </div>
             </div>
 
-            <div class="flex items-center gap-4">
+            @if(session('success'))
+                <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mb-6">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-                <a href="{{ route('dashboard') }}"
-                    class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition">Volver a la
-                    página principal
-                </a>
+            <div class="flex gap-6 items-start">
 
-                <a href="{{ route('categorias.create') }} "
-                    class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nueva
-                    categorías
-                </a>
+                <aside
+                    class="w-52 shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg p-6 pt-8 h-fit sticky top-24">
+
+                    <h2 class="text-2xl font-bold text-center mb-8 text-slate-900 dark:text-white">Filtros</h2>
+
+                    <form method="GET" class="space-y-6">
+
+                        <div>
+                            <label class="block font-semibold text-center mb-3 dark:text-slate-200">
+                                Buscar
+                            </label>
+
+                            <input type="text" name="buscar" value="{{ $buscar }}"
+                                placeholder="Nombre, observaciones..."
+                                class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-2xl font-semibold transition shadow-md">
+                            Aplicar filtros
+                        </button>
+
+                        <a href="{{ route('categorias.index') }}"
+                            class="block w-full bg-slate-900 dark:bg-slate-700 text-white px-6 py-3 rounded-xl hover:bg-slate-800 dark:hover:bg-slate-600 transition text-center">
+                            Limpiar filtros
+                        </a>
+
+                    </form>
+
+                </aside>
+
+                <section class="flex-1 min-w-0">
+
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+
+                        <table class="w-full text-slate-700 dark:text-slate-300">
+
+                            <thead class="bg-slate-100 dark:bg-slate-700">
+                                <tr>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white">Nombre</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white">Observaciones</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @forelse($categorias as $categoria)
+
+                                    <tr
+                                        class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition {{ request('destacado') == $categoria->id ? 'bg-green-100 dark:bg-green-900/30 ring-2 ring-green-400' : '' }}">
+
+                                        <td class="p-4 font-semibold text-slate-900 dark:text-white">
+                                            {{ $categoria->nombre }}
+                                        </td>
+
+                                        <td class="p-4 text-slate-700 dark:text-slate-300">
+                                            {{ $categoria->observaciones ?? '-' }}
+                                        </td>
+
+                                        <td class="p-4 flex gap-3 flex-wrap">
+
+                                            <a href="{{ route('categorias.edit', $categoria) }}"
+                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                Editar
+                                            </a>
+
+                                            <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
+                                                onsubmit="return confirm('¿Seguro que quieres eliminar esta categoría?');">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+
+                                        </td>
+                                    </tr>
+
+                                @empty
+
+                                    <tr>
+                                        <td colspan="3" class="p-8 text-center text-slate-500 dark:text-slate-400">
+                                            No hay categorías registradas.
+                                        </td>
+                                    </tr>
+
+                                @endforelse
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
             </div>
 
-        </div>
-
-        @if(session('success'))
-            <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mb-6">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-200">
-            <table class="w-full">
-                <thead class="bg-slate-100">
-                    <tr>
-                        <th class="p-4 text-left">Nombre</th>
-                        <th class="p-4 text-left">Observaciones</th>
-                        <th class="p-4 text-left">Acciones</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($categorias as $categoria)
-                        <tr class="border-b hover:bg-slate-50 transition"></tr>
-                        <td class="p-4 font-semibold">{{ $categoria->nombre }}</td>
-                        <td class="p-4">{{ $categoria->observaciones ?? '-' }}</td>
-                        <td class="p-4 flex gap-3 flex-wrap"><a href="{{ route('categorias.edit', $categoria) }}"
-                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar</a>
-
-                            <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
-                                onsubmit="return confirm('¿Seguro que quieres eliminar esta categoría?');">
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit"
-                                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm">Eliminar
-                                </button>
-                            </form>
-                        </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="p-8 text-center text-slate-500">
-                                No hay categorías registradas.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
         </div>
 
     </div>
+
 </x-app-layout>
