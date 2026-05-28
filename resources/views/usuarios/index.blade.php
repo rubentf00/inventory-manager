@@ -48,15 +48,13 @@
                     <form method="GET" class="space-y-6">
 
                         <div>
-                            <label
-                                class="block font-semibold text-center mb-3 dark:text-slate-200">Buscar</label>
+                            <label class="block font-semibold text-center mb-3 dark:text-slate-200">Buscar</label>
                             <input type="text" name="buscar" value="{{ $buscar }}" placeholder="Nombre, email..."
                                 class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                         </div>
 
                         <div>
-                            <label
-                                class="block font-semibold text-center mb-3 dark:text-slate-200">Rol</label>
+                            <label class="block font-semibold text-center mb-3 dark:text-slate-200">Rol</label>
                             <select name="rol"
                                 class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                                 <option value="">Todos los roles</option>
@@ -69,8 +67,7 @@
                         </div>
 
                         <div>
-                            <label
-                                class="block font-semibold text-center mb-3 dark:text-slate-200">Ubicación</label>
+                            <label class="block font-semibold text-center mb-3 dark:text-slate-200">Ubicación</label>
                             <select name="ubicacion"
                                 class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                                 <option value="">Todas las ubicaciones</option>
@@ -83,8 +80,7 @@
                         </div>
 
                         <div>
-                            <label
-                                class="block font-semibold text-center mb-3 dark:text-slate-200">Departamento</label>
+                            <label class="block font-semibold text-center mb-3 dark:text-slate-200">Departamento</label>
                             <select name="departamento"
                                 class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                                 <option value="">Todos los departamentos</option>
@@ -171,8 +167,11 @@
 
                                         <td class="p-4 flex gap-3 flex-wrap">
 
-                                            <a href="{{ route('usuarios.edit', $usuario) }}"
-                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                            <a href="{{ route('usuarios.show', $usuario) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                Ver
+                                            </a>
+
+                                            <a href="{{ route('usuarios.edit', $usuario) }}" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
                                                 Editar
                                             </a>
 

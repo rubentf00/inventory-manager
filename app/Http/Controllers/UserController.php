@@ -89,7 +89,7 @@ class UserController extends Controller
 
     public function show(User $usuario)
     {
-        return redirect()->route('usuarios.edit', $usuario);
+        return view('usuarios.show', compact('usuario'));
     }
 
     public function edit(User $usuario)

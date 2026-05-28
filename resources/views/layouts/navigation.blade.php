@@ -32,7 +32,31 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-4">
 
                 <!-- Toggle Dark Mode -->
-                
+                <button type="button" x-data="{ dark: document.documentElement.classList.contains('dark') }" 
+                x-on:click="dark = !dark
+                    if (dark) {
+                        document.documentElement.classList.add('dark');
+                        localStorage.theme = 'dark';
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.theme = 'light';
+                    }
+                " 
+                x-bind:class="dark ? 'bg-[#07384a] border-[#0b4b60]' : 'bg-[#fff0b8] border-[#ffe08a]'" class="relative flex items-center w-[92px] h-[46px] rounded-full border transition-all duration-500 ease-in-out shadow-inner p-[5px] overflow-hidden">
+
+                    <div x-bind:class="dark ? 'translate-x-[46px] bg-sky-400' : 'translate-x-0 bg-yellow-400'" class="relative z-20 w-9 h-9 rounded-full shadow-lg flex items-center justify-center transform transition-all duration-500 ease-in-out">
+
+                        <template x-if="!dark">
+                            <x-heroicon-o-sun class="w-5 h-5 text-white" />
+                        </template>
+
+                        <template x-if="dark">
+                            <x-heroicon-o-moon class="w-5 h-5 text-white" />
+                        </template>
+
+                    </div>
+
+                </button>
 
                 <!-- Settings Dropdown -->
                 <x-dropdown align="right" width="48">

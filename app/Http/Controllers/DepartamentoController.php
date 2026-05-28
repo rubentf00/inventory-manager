@@ -40,6 +40,11 @@ class DepartamentoController extends Controller
             ->with('success', 'Departamento creado correctamente');
     }
 
+    public function show(Departamento $departamento)
+    {
+        return view('departamentos.show', compact('departamento'));
+    }
+
     public function edit(Departamento $departamento)
     {
         return view('departamentos.edit', compact('departamento'));

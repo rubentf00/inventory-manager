@@ -94,6 +94,10 @@
 
                                         <td class="p-4 flex gap-3 flex-wrap">
 
+                                            <a href="{{ route('categorias.show', $categoria) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                Ver
+                                            </a>
+
                                             <a href="{{ route('categorias.edit', $categoria) }}"
                                                 class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
                                                 Editar

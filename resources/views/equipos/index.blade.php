@@ -239,7 +239,7 @@
                                                 </form>
                                             @else
                                                 <form action="{{ route('equipos.restore', $equipo) }}" method="POST"
-                                                    onsubmit="return confirm('Seguro que quieres dar de alta este equipos?');">
+                                                    onsubmit="return confirm('Seguro que quieres dar de alta este equipo?');">
                                                     @csrf
                                                     @method('PATCH')
 
@@ -258,7 +258,7 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="5" class="p-8 text-center text-slate-500 dark:text-slate-400">No hay
+                                    <td colspan="6" class="p-8 text-center text-slate-500 dark:text-slate-400">No hay
                                         equipos registrados.</td>
                                 </tr>
 

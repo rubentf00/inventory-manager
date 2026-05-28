@@ -39,6 +39,12 @@ class InformeController extends Controller
             ->when($request->empleado_id, function ($query) use ($request) {
                 $query->where('empleado_id', $request->empleado_id);
             })
+            ->when($request->ubicacion, function ($query) use ($request) {
+                $query->where('ubicacion', $request->ubicacion);
+            })
+            ->when($request->departamento, function ($query) use ($request) {
+                $query->where('departamento', $request->departamento);
+            })
             ->orderBy('etiqueta')
             ->get();
 

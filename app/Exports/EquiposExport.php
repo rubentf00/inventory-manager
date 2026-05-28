@@ -20,7 +20,7 @@ class EquiposExport implements FromCollection, WithHeadings
     public function collection()
     {
         return Equipo::with('empleado')
-            ->when($this->request->buscar, function ($query){
+            ->when($this->request->buscar, function ($query) {
                 $buscar = $this->request->buscar;
 
                 $query->where(function ($q) use ($buscar) {
@@ -37,6 +37,12 @@ class EquiposExport implements FromCollection, WithHeadings
             })
             ->when($this->request->empleado_id, function ($query) {
                 $query->where('empleado_id', $this->request->empleado_id);
+            })
+            ->when($this->request->ubicacion, function ($query) {
+                $query->where('ubicacion', $this->request->ubicacion);
+            })
+            ->when($this->request->departamento, function ($query) {
+                $query->where('departamento', $this->request->departamento);
             })
             ->orderBy('etiqueta')
             ->get()
@@ -68,16 +74,16 @@ class EquiposExport implements FromCollection, WithHeadings
     {
         return [
             'Etiqueta',
-            'Numero de serie',
-            'Categoria',
+            'Número de serie',
+            'Categoría',
             'Marca',
             'Modelo',
             'Estado',
             'Empleado',
-            'Ubicacion',
+            'Ubicación',
             'Fecha compra',
             'Precio',
-            'Garantia'
+            'Garantía'
         ];
     }
 }

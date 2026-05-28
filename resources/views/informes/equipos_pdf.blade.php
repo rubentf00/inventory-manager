@@ -40,16 +40,16 @@
         <thead>
             <tr>
                 <th>Etiqueta</th>
-                <th>Numero de serie</th>
-                <th>Categoria</th>
+                <th>Número de serie</th>
+                <th>Categoría</th>
                 <th>Marca</th>
                 <th>Modelo</th>
                 <th>Estado</th>
                 <th>Empleado</th>
-                <th>Ubicacion</th>
+                <th>Ubicación</th>
                 <th>Fecha compra</th>
                 <th>Precio</th>
-                <th>Garantia</th>
+                <th>Garantía</th>
             </tr>
         </thead>
 
