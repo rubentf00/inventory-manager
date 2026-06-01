@@ -15,7 +15,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
     <a href="{{ route('equipos.index') }}"
-       class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5">
             <x-heroicon-o-computer-desktop class="w-full h-full text-indigo-600" />
@@ -36,7 +36,7 @@
 
 
     <a href="{{ route('equipos.create') }}"
-       class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5">
             <x-heroicon-o-plus-circle class="w-full h-full text-green-600" />
@@ -52,6 +52,26 @@
 
         <div class="mt-6 text-sm font-semibold text-green-600">
             Crear →
+        </div>
+    </a>
+
+    <a href="{{ route('transfers.pendientes') }}"
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+
+        <div class="w-14 h-14 mb-5">
+            <x-heroicon-o-arrows-right-left class="w-full h-full text-purple-600" />
+        </div>
+
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 transition">
+            Traspasos pendientes
+        </h2>
+
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Revisar y aprobar solicitudes de traspaso de las sedes.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-purple-600">
+            Revisar →
         </div>
     </a>
 

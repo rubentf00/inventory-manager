@@ -38,15 +38,25 @@ Route::middleware('auth')->group(function () {
         Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])->name('equipos.update');
         Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])->name('equipos.destroy');
         Route::patch('/equipos/{equipo}/restore', [EquipoController::class, 'restore'])->name('equipos.restore');
-        Route::patch('/equipos/{equipo}/confirmar-llegada', [EquipoController::class, 'confirmarLlegada'])->name('equipos.confirmarLlegada');
         Route::post('/equipos', [EquipoController::class, 'store'])->name('equipos.store');
-        Route::get('/equipos/{equipo}/transfer', [TransferController::class, 'create'])->name('transfers.create');
-        Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])->name('transfers.store');
         Route::get('/informes/equipos/excel', [InformeController::class, 'exportExcel'])->name('informes.equipos.excel');
         Route::get('/informes/equipos/pdf', [InformeController::class, 'exportPdf'])->name('informes.equipos.pdf');
         Route::get('/equipos/{equipo}/export/pdf', [EquipoController::class, 'exportarFichaPdf'])->name('equipos.ficha.pdf');
         Route::get('/equipos/{equipo}/export/excel', [EquipoController::class, 'exportarFichaExcel'])->name('equipos.ficha.excel');
         Route::get('/equipos/{equipo}/qr', [EquipoController::class, 'descargarQr'])->name('equipos.qr');
+    });
+
+    Route::middleware('role:Administrador|Tecnico|Sede')->group(function () {
+        Route::get('/equipos/{equipo}/transfer', [TransferController::class, 'create'])->name('transfers.create');
+        Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])->name('transfers.store');
+        Route::patch('/transfers/{transfer}/confirmar-envio', [TransferController::class, 'confirmarEnvio'])->name('transfers.confirmarEnvio');
+        Route::patch('/equipos/{equipo}/confirmar-llegada', [EquipoController::class, 'confirmarLlegada'])->name('equipos.confirmarLlegada');
+    });
+
+    Route::middleware('role:Administrador|Tecnico')->group(function () {
+        Route::patch('/transfers/{transfer}/aprobar', [TransferController::class, 'aprobar'])->name('transfers.aprobar');
+        Route::patch('/transfers/{transfer}/rechazar', [TransferController::class, 'rechazar'])->name('transfers.rechazar');
+        Route::get('/transfers/pendientes', [TransferController::class, 'pendientes'])->name('transfers.pendientes');
     });
 
     Route::get('/equipos/{equipo}', [EquipoController::class, 'show'])->name('equipos.show');

@@ -79,7 +79,7 @@ class EquiposExport implements FromCollection, WithHeadings
             'Marca',
             'Modelo',
             'Estado',
-            'Empleado',
+            'Sede',
             'Ubicación',
             'Fecha compra',
             'Precio',

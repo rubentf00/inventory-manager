@@ -23,14 +23,18 @@ class EquipoController extends Controller
     {
         $buscar = $request->input('buscar');
         $estado = $request->input('estado');
-        $empleadoId = $request->input('empleado_id');
+        $sedeId = $request->input('sede_id');
         $ubicacion = $request->input('ubicacion');
         $departamento = $request->input('departamento');
 
         $query = Equipo::query();
 
-        if (auth()->user()->hasRole('Empleado')) {
-            $query->where('empleado_id', auth()->id());
+        if (auth()->user()->hasRole('Sede')) {
+            $query->where('sede_id', auth()->user()->sede_id);
+        }
+
+        if (auth()->user()->hasRole('Tecnico')) {
+            $query->where('sede_id', auth()->user()->sede_id);
         }
 
         $equipos = $query
@@ -47,8 +51,8 @@ class EquipoController extends Controller
             ->when($estado, function ($query, $estado) {
                 $query->where('estado', $estado);
             })
-            ->when($empleadoId, function ($query, $empleadoId) {
-                $query->where('empleado_id', $empleadoId);
+            ->when($sedeId, function ($query, $sedeId) {
+                $query->where('sede_id', $sedeId);
             })
             ->when($ubicacion, function ($query, $ubicacion) {
                 $query->where('ubicacion', $ubicacion);
@@ -59,11 +63,21 @@ class EquipoController extends Controller
             ->orderBy('etiqueta')
             ->get();
 
-        $empleados = User::role(['Empleado', 'Tecnico'])->orderBy('name')->get();
+        $sedes = Sede::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
-        return view('equipos.index', compact('equipos', 'buscar', 'estado', 'empleadoId', 'empleados', 'ubicacion', 'departamento', 'ubicaciones', 'departamentos'));
+        return view('equipos.index', compact(
+            'equipos',
+            'buscar',
+            'estado',
+            'sedeId',
+            'sedes',
+            'ubicacion',
+            'departamento',
+            'ubicaciones',
+            'departamentos'
+        ));
     }
 
     /**
@@ -71,7 +85,7 @@ class EquipoController extends Controller
      */
     public function create()
     {
-        $empleados = User::role(['Empleado', 'Tecnico'])->orderBy('name')->get();
+        $sedes = Sede::orderBy('nombre')->get();
         $categorias = Categoria::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
@@ -92,6 +106,7 @@ class EquipoController extends Controller
             'modelo' => 'nullable|string|max:255',
             'estado' => 'nullable|string',
             'empleado_id' => 'nullable|exists:users,id',
+            'sede_id' => 'nullable|exists:sedes,id',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
             'fecha_compra' => 'nullable|date',
@@ -115,6 +130,7 @@ class EquipoController extends Controller
             'modelo' => $request->modelo,
             'estado' => $request->empleado_id ? 'en_uso' : ($request->estado ?? 'en_almacen'),
             'empleado_id' => $request->empleado_id,
+            'sede_id' => $request->sede_id,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
@@ -150,14 +166,14 @@ class EquipoController extends Controller
     public function show(Equipo $equipo)
     {
 
-        if (auth()->user()->hasRole('Empleado') && $equipo->empleado_id !== auth()->id()) {
+        if (auth()->user()->hasRole('Sede') && $equipo->sede_id !== auth()->user()->sede_id) {
             abort(403);
         }
 
         $equipo->load([
-            'empleado',
-            'transfers.fromUser',
-            'transfers.toUser'
+            'sede',
+            'transfers.fromSede',
+            'transfers.toSede',
         ]);
 
         return view('equipos.show', compact('equipo'));
@@ -168,7 +184,7 @@ class EquipoController extends Controller
      */
     public function edit(Equipo $equipo)
     {
-        $empleados = User::role(['Empleado', 'Tecnico'])->orderBy('name')->get();
+        $empleados = User::role(['Sede', 'Tecnico'])->orderBy('name')->get();
         $categorias = Categoria::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
@@ -189,6 +205,7 @@ class EquipoController extends Controller
             'modelo' => 'nullable|string|max:255',
             'estado' => 'required|string',
             'empleado_id' => 'nullable|exists:users,id',
+            'sede_id' => 'nullable|exists:sedes,id',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
             'fecha_compra' => 'nullable|date',
@@ -221,6 +238,7 @@ class EquipoController extends Controller
                 ? 'en_uso'
                 : ($request->estado === 'en_uso' ? 'en_almacen' : $request->estado),
             'empleado_id' => $request->empleado_id,
+            'sede_id' => $request->sede_id,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
@@ -247,7 +265,7 @@ class EquipoController extends Controller
                 } catch (\Exception $e) {
                     // El equipo se guarda aunque falle el envío del email
                 }
-            }     
+            }
         }
 
         return redirect()
@@ -286,19 +304,43 @@ class EquipoController extends Controller
 
     public function confirmarLlegada(Equipo $equipo)
     {
+        if ($equipo->estado !== 'en_transito') {
+            return back()->with('error', 'Este equipo no está en tránsito.');
+        }
+
+        $transfer = $equipo->transfers()
+            ->where('estado', 'aprobado')
+            ->latest()
+            ->first();
+
+        if (!$transfer) {
+            return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
+        }
+
+        if (
+            auth()->user()->hasRole('Sede')
+            && $transfer->to_sede_id !== auth()->user()->sede_id
+        ) {
+            abort(403);
+        }
+
+        $transfer->update(['estado' => 'completado']);
+
         $equipo->update([
-            'estado' => $equipo->empleado_id ? 'en_uso' : 'en_almacen',
+            'sede_id' => $transfer->to_sede_id,
+            'empleado_id' => null,
+            'estado' => $transfer->to_sede_id == 11 ? 'en_reparacion' : 'en_uso',
         ]);
 
         return redirect()
             ->route('equipos.show', $equipo)
-            ->with('success', 'Llegada confirmada correctamente');
+            ->with('success', 'Llegada confirmada correctamente.');
     }
 
     public function exportarFichaPdf(Equipo $equipo)
     {
         $equipo->load([
-            'empleado',
+            'sede',
             'transfers.fromUser',
             'transfers.toUser'
         ]);

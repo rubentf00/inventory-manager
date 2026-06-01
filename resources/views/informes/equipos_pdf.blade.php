@@ -45,7 +45,7 @@
                 <th>Marca</th>
                 <th>Modelo</th>
                 <th>Estado</th>
-                <th>Empleado</th>
+                <th>Sede asignada</th>
                 <th>Ubicación</th>
                 <th>Fecha compra</th>
                 <th>Precio</th>

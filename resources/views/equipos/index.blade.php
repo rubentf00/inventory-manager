@@ -60,13 +60,13 @@
                     @role('Administrador|Tecnico')
                     <div>
                         <label
-                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Empleado</label>
-                        <select name="empleado_id"
+                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Sede</label>
+                        <select name="sede_id"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option value="">Todos los empleados</option>
-                            @foreach($empleados as $empleado)
-                                <option value="{{ $empleado->id }}" @selected($empleadoId == $empleado->id)>
-                                    {{ $empleado->name }}
+                            <option value="">Todas las sedes</option>
+                            @foreach($sedes as $sede)
+                                <option value="{{ $sede->id }}" @selected($sedeId == $sede->id)>
+                                    {{ $sede->nombre }}
                                 </option>
                             @endforeach
                         </select>
@@ -140,7 +140,7 @@
                                 <th class="p-3 text-left">Categoría</th>
                                 <th class="p-4 text-left">Marca</th>
                                 <th class="p-4 text-left min-w-[120px]">Estado</th>
-                                <th class="p-4 text-left">Empleado</th>
+                                <th class="p-4 text-left">Sede asignada</th>
                                 <th class="p-4 text-left min-w-[280px]">Acciones</th>
                             </tr>
 
@@ -182,6 +182,13 @@
                                                 class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
                                                 tránsito</span>
 
+                                        @elseif($equipo->estado == 'pendiente_traspaso')
+
+                                            <span
+                                                class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
+                                                Pendiente traspaso
+                                            </span>
+
                                         @elseif($equipo->estado == 'baja')
 
                                             <span
@@ -192,7 +199,8 @@
                                     </td>
 
                                     <td class="p-4 text-slate-900 dark:text-white">
-                                        {{ $equipo->empleado->name ?? 'Sin asignar' }}</td>
+                                        {{ $equipo->sede->nombre ?? 'Sin asignar' }}
+                                    </td>
 
                                     <td class="p-4 text-slate-700 dark:text-slate-200">
                                         <div class="flex gap-2 flex-wrap">
@@ -202,11 +210,13 @@
 
                                             @role('Administrador|Tecnico')
                                             <a href="{{ route('equipos.edit', $equipo) }}"
-                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">Editar
+                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                Editar
                                             </a>
 
                                             <a href="{{ route('transfers.create', $equipo) }}"
-                                                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">Traspasar
+                                                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                Traspasar
                                             </a>
 
                                             @if($equipo->estado == 'en_transito')
@@ -218,8 +228,8 @@
                                                     @method('PATCH')
 
                                                     <button type="submit"
-                                                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Confirmar
-                                                        llegada
+                                                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Confirmar llegada
                                                     </button>
 
                                                 </form>
@@ -227,27 +237,44 @@
                                             @endif
 
                                             @if($equipo->estado != 'baja')
+
                                                 <form action="{{ route('equipos.destroy', $equipo) }}" method="POST"
                                                     onsubmit="return confirm('¿Seguro que quieres dar de baja este equipo?');">
+
                                                     @csrf
                                                     @method('DELETE')
 
                                                     <button type="submit"
-                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">Dar
-                                                        de baja
+                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Dar de baja
                                                     </button>
+
                                                 </form>
+
                                             @else
+
                                                 <form action="{{ route('equipos.restore', $equipo) }}" method="POST"
                                                     onsubmit="return confirm('Seguro que quieres dar de alta este equipo?');">
+
                                                     @csrf
                                                     @method('PATCH')
 
                                                     <button type="submit"
-                                                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">Dar
-                                                        de alta
+                                                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Dar de alta
                                                     </button>
+
                                                 </form>
+
+                                            @endif
+                                            @endrole
+
+                                            @role('Sede')
+                                            @if($equipo->estado !== 'baja')
+                                                <a href="{{ route('transfers.create', $equipo) }}"
+                                                    class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Solicitar traspaso
+                                                </a>
                                             @endif
                                             @endrole
                                         </div>

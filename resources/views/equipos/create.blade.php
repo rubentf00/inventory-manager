@@ -66,18 +66,19 @@
             </div>
 
             <div>
-                <label class="block font-semibold mb-2 text-slate-900 dark:text-white">Empleado asignado</label>
+                <label class="block font-semibold mb-2 text-slate-900 dark:text-white">Sede asignada</label>
 
-                <select name="empleado_id" id="empleado_id"
+                <select name="sede_id" id="sede_id"
                     class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                     <option value="">Sin asignar / En almacén</option>
 
-                    @foreach($empleados as $empleado)
-                        <option value="{{ $empleado->id }}" data-ubicacion="{{ $empleado->ubicacion }}"
-                            data-departamento="{{ $empleado->departamento }}">{{ $empleado->name }}
+                    @foreach($ubicaciones as $sede)
+                        <option value="{{ $sede->id }}" {{ old('sede_id') == $sede->id ? 'selected' : '' }}>
+                            {{ $sede->nombre }}
                         </option>
                     @endforeach
+
                 </select>
             </div>
 
@@ -132,25 +133,12 @@
                 <button type="submit"
                     class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl transition">Guardar equipo
                 </button>
-                <a href="{{ route('equipos.index') }}" class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white px-6 py-3 rounded-xl transition">Volver</a>
+                <a href="{{ route('equipos.index') }}"
+                    class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white px-6 py-3 rounded-xl transition">Volver</a>
             </div>
 
         </form>
 
     </div>
-
-    <script>
-        const empleadoSelect = document.getElementById('empleado_id');
-        const ubicacionInput = document.getElementById('ubicacion');
-        const departamentoInput = document.getElementById('departamento');
-
-        empleadoSelect.addEventListener('change', function () {
-            const opcion = this.options[this.selectedIndex];
-
-            ubicacionInput.value = opcion.dataset.ubicacion || '';
-            departamentoInput.value = opcion.dataset.departamento || '';
-        });
-    </script>
-
 
 </x-app-layout>

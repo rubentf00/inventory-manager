@@ -15,6 +15,7 @@ use App\Models\Departamento;
  * @property string $etiqueta
  * @property string $estado
  * @property string|null $foto
+ * @property int|null $sede_id
  */
 class Equipo extends Model
 {

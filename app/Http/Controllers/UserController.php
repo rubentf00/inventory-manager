@@ -37,7 +37,7 @@ class UserController extends Controller
             ->orderBy('name')
             ->get();
 
-        $roles = ['Administrador', 'Tecnico', 'Empleado'];
+        $roles = ['Administrador', 'Tecnico', 'Sede'];
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
@@ -55,7 +55,7 @@ class UserController extends Controller
 
     public function create()
     {
-        $roles = ['Administrador', 'Tecnico', 'Empleado'];
+        $roles = ['Administrador', 'Tecnico', 'Sede'];
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
@@ -68,7 +68,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
-            'rol' => 'required|in:Administrador,Tecnico,Empleado',
+            'rol' => 'required|in:Administrador,Tecnico,Sede',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
@@ -103,7 +103,7 @@ class UserController extends Controller
 
     public function edit(User $usuario)
     {
-        $roles = ['Administrador', 'Tecnico', 'Empleado'];
+        $roles = ['Administrador', 'Tecnico', 'Sede'];
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
@@ -116,7 +116,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $usuario->id,
             'password' => 'nullable|string|min:8',
-            'rol' => 'required|in:Administrador,Tecnico,Empleado',
+            'rol' => 'required|in:Administrador,Tecnico,Sede',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',

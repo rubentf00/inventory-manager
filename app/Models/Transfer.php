@@ -15,8 +15,11 @@ class Transfer extends Model
         'equipo_id',
         'from_user_id',
         'to_user_id',
+        'from_sede_id',
+        'to_sede_id',
         'motivo',
         'fecha_traspaso',
+        'estado',
     ];
 
     public function equipo()
@@ -32,5 +35,15 @@ class Transfer extends Model
     public function toUser()
     {
         return $this->belongsTo(User::class, 'to_user_id');
+    }
+
+    public function fromSede()
+    {
+        return $this->belongsTo(Sede::class, 'from_sede_id');
+    }
+
+    public function toSede()
+    {
+        return $this->belongsTo(Sede::class, 'to_sede_id');
     }
 }

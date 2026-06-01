@@ -125,7 +125,7 @@
         </tr>
 
         <tr>
-            <th>Empleado asignado</th>
+            <th>Sede asignada</th>
             <td>{{ $equipo->empleado->name ?? 'Sin asignar / En almacén' }}</td>
         </tr>
 

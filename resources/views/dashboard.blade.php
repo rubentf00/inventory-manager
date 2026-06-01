@@ -139,8 +139,8 @@
                 @include('dashboard.tecnico')
                 @endrole
 
-                @role('Empleado')
-                @include('dashboard.empleado')
+                @role('Sede')
+                @include('dashboard.sede')
                 @endrole
 
             @endif
