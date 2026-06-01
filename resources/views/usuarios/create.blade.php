@@ -21,7 +21,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('usuarios.store') }}" method="POST"
+            <form action="{{ route('usuarios.store') }}" method="POST" enctype="multipart/form-data"
                 class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 space-y-6">
 
                 @csrf
@@ -94,6 +94,12 @@
                         @endforeach
 
                     </select>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">Foto de perfil</label>
+                    <input type="file" name="foto" accept="image/*" class="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3">
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">JPG o PNG · máximo 2 MB</p>
                 </div>
 
                 <div class="flex gap-4">

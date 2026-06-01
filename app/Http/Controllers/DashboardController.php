@@ -28,8 +28,13 @@ class DashboardController extends Controller
                     ->orWhere('marca', 'like', "%$buscar%")
                     ->orWhere('modelo', 'like', "%$buscar%")
                     ->orWhere('numero_serie', 'like', "%$buscar%")
-                    ->orWhere('estado', 'like', "%$buscar%");
+                    ->orWhere('estado', 'like', "%$buscar%")
+                    ->orWhere('categoria', 'like', "%$buscar%")
+                    ->orWhere('departamento', 'like', "%$buscar%");
             })
+                ->orWhereHas('categoriaRel', function ($query) use ($buscar) {
+                    $query->where('nombre', 'like', "%$buscar%");
+                })
                 ->limit(5)
                 ->get();
 
@@ -57,7 +62,6 @@ class DashboardController extends Controller
                     ->get();
 
                 $departamentos = Departamento::where('nombre', 'like', "%$buscar%")
-                    ->orWhere('observaciones', 'like', "%$buscar%")
                     ->limit(5)
                     ->get();
             }

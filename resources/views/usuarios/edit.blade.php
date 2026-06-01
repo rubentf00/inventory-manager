@@ -21,11 +21,13 @@
                 </div>
             @endif
 
-            <form action="{{ route('usuarios.update', $usuario) }}" method="POST"
+            <form action="{{ route('usuarios.update', $usuario) }}" method="POST" enctype="multipart/form-data"
                 class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 space-y-6">
 
                 @csrf
                 @method('PUT')
+
+
 
                 <div>
                     <label class="block font-semibold mb-2">Nombre</label>
@@ -67,6 +69,8 @@
                     </select>
                 </div>
 
+
+
                 <div>
                     <label class="block font-semibold mb-2">Ubicación</label>
 
@@ -76,8 +80,7 @@
                         <option value="">Selecciona una ubicación</option>
 
                         @foreach($ubicaciones as $ubicacion)
-                            <option value="{{ $ubicacion->nombre }}"
-                                {{ old('ubicacion', $usuario->ubicacion) == $ubicacion->nombre ? 'selected' : '' }}>
+                            <option value="{{ $ubicacion->nombre }}" @selected(old('ubicacion', $usuario->ubicacion) == $ubicacion->nombre)>
                                 {{ $ubicacion->nombre }}
                             </option>
                         @endforeach
@@ -94,13 +97,30 @@
                         <option value="">Selecciona un departamento</option>
 
                         @foreach($departamentos as $departamento)
-                            <option value="{{ $departamento->nombre }}"
-                                {{ old('departamento', $usuario->departamento) == $departamento->nombre ? 'selected' : '' }}>
+                            <option value="{{ $departamento->nombre }}" @selected(old('departamento', $usuario->departamento) == $departamento->nombre)>
                                 {{ $departamento->nombre }}
                             </option>
                         @endforeach
 
                     </select>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-2">Foto de perfil</label>
+
+                    @if($usuario->foto)
+
+                        <img src="{{ asset('storage/' . $usuario->foto) }}"
+                            class="w-24 h-24 rounded-full object-cover mb-4 border-4 border-slate-200 dark:border-slate-700">
+
+                    @endif
+
+                    <input type="file" name="foto" accept="image/*"
+                        class="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3">
+
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                        JPG o PNG · máximo 2 MB
+                    </p>
                 </div>
 
                 <div class="flex gap-4">

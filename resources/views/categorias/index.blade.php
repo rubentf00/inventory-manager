@@ -66,15 +66,14 @@
                 <section class="flex-1 min-w-0">
 
                     <div
-                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden border border-slate-200 dark:border-slate-700">
-
-                        <table class="w-full text-slate-700 dark:text-slate-300">
+                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-x-auto border border-slate-200 dark:border-slate-700">
+                        <table class="w-full min-w-[900px] text-slate-700 dark:text-slate-300">
 
                             <thead class="bg-slate-100 dark:bg-slate-700">
                                 <tr>
                                     <th class="p-4 text-left text-slate-900 dark:text-white">Nombre</th>
                                     <th class="p-4 text-left text-slate-900 dark:text-white">Observaciones</th>
-                                    <th class="p-4 text-left text-slate-900 dark:text-white">Acciones</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white min-w-[260px]">Acciones</th>
                                 </tr>
                             </thead>
 
@@ -92,27 +91,30 @@
                                             {{ $categoria->observaciones ?? '-' }}
                                         </td>
 
-                                        <td class="p-4 flex gap-3 flex-wrap">
+                                        <td class="p-4 text-slate-700 dark:text-slate-200">
+                                            <div class="flex gap-2 flex-nowrap whitespace-nowrap">
 
-                                            <a href="{{ route('categorias.show', $categoria) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                Ver
-                                            </a>
+                                                <a href="{{ route('categorias.show', $categoria) }}"
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Ver
+                                                </a>
 
-                                            <a href="{{ route('categorias.edit', $categoria) }}"
-                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
-                                                Editar
-                                            </a>
+                                                <a href="{{ route('categorias.edit', $categoria) }}"
+                                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Editar
+                                                </a>
 
-                                            <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
-                                                onsubmit="return confirm('¿Seguro que quieres eliminar esta categoría?');">
-                                                @csrf
-                                                @method('DELETE')
+                                                <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
+                                                    onsubmit="return confirm('¿Seguro que quieres eliminar esta categoría?');">
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                                <button type="submit"
-                                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                    Eliminar
-                                                </button>
-                                            </form>
+                                                    <button type="submit"
+                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Eliminar
+                                                    </button>
+                                                </form>
+                                            </div>
 
                                         </td>
                                     </tr>

@@ -28,6 +28,7 @@ class User extends Authenticatable
         'departamento',
         'sede_id',
         'departamento_id',
+        'foto',
     ];
 
     public function equipos()

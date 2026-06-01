@@ -55,25 +55,4 @@
         </div>
     </a>
 
-
-    <a href="{{ route('informes.equipos.pdf') }}"
-       class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
-
-        <div class="w-14 h-14 mb-5">
-            <x-heroicon-o-document-text class="w-full h-full text-rose-500" />
-        </div>
-
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-rose-500 transition">
-            Informes
-        </h2>
-
-        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Consultar y exportar informes del inventario.
-        </p>
-
-        <div class="mt-6 text-sm font-semibold text-rose-500">
-            Ver informes →
-        </div>
-    </a>
-
 </div>

@@ -77,9 +77,9 @@
                 <section class="flex-1 min-w-0">
 
                     <div
-                        class="bg-white dark:bg-slate-800 shadow-xl rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700">
+                        class="bg-white dark:bg-slate-800 shadow-xl rounded-2xl overflow-x-auto border border-slate-200 dark:border-slate-700">
 
-                        <table class="w-full text-slate-700 dark:text-slate-300">
+                        <table class="w-full min-w-[900px] text-slate-700 dark:text-slate-300">
 
                             <thead class="bg-slate-100 dark:bg-slate-700">
                                 <tr>
@@ -91,7 +91,7 @@
                                         Observaciones
                                     </th>
 
-                                    <th class="p-4 text-left text-slate-900 dark:text-white">
+                                    <th class="p-4 text-left text-slate-900 dark:text-white min-w-[260px]">
                                         Acciones
                                     </th>
                                 </tr>
@@ -112,29 +112,33 @@
                                             {{ $departamento->observaciones ?? '-' }}
                                         </td>
 
-                                        <td class="p-4 flex gap-3 flex-wrap">
+                                        <td class="p-4 text-slate-700 dark:text-slate-200">
+                                            <div class="flex gap-2 flex-nowrap whitespace-nowrap">
 
-                                            <a href="{{ route('departamentos.show', $departamento) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                Ver
-                                            </a>
+                                                <a href="{{ route('departamentos.show', $departamento) }}"
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Ver
+                                                </a>
 
-                                            <a href="{{ route('departamentos.edit', $departamento) }}"
-                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm transition">
-                                                Editar
-                                            </a>
+                                                <a href="{{ route('departamentos.edit', $departamento) }}"
+                                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm transition">
+                                                    Editar
+                                                </a>
 
-                                            <form action="{{ route('departamentos.destroy', $departamento) }}" method="POST"
-                                                onsubmit="return confirm('¿Seguro que quieres eliminar este departamento?');">
+                                                <form action="{{ route('departamentos.destroy', $departamento) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('¿Seguro que quieres eliminar este departamento?');">
 
-                                                @csrf
-                                                @method('DELETE')
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                                <button type="submit"
-                                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm transition">
-                                                    Eliminar
-                                                </button>
+                                                    <button type="submit"
+                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm transition">
+                                                        Eliminar
+                                                    </button>
 
-                                            </form>
+                                                </form>
+                                            </div>
 
                                         </td>
 

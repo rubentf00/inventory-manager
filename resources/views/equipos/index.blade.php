@@ -137,8 +137,8 @@
 
                             <tr>
                                 <th class="p-4 text-left">Etiqueta</th>
+                                <th class="p-3 text-left">Categoría</th>
                                 <th class="p-4 text-left">Marca</th>
-                                <th class="p-4 text-left">Modelo</th>
                                 <th class="p-4 text-left min-w-[120px]">Estado</th>
                                 <th class="p-4 text-left">Empleado</th>
                                 <th class="p-4 text-left min-w-[280px]">Acciones</th>
@@ -154,8 +154,8 @@
                                     class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition {{ request('destacado') == $equipo->id ? 'bg-green-100 dark:bg-green-900/40 ring-2 ring-green-400' : '' }}">
                                     <td class="p-4 font-semibold text-slate-900 dark:text-white">{{ $equipo->etiqueta }}
                                     </td>
+                                    <td class="p-4">{{ $equipo->categoria}}</td>
                                     <td class="p-4">{{ $equipo->marca }}</td>
-                                    <td class="p-4">{{ $equipo->modelo }}</td>
                                     <td class="p-4 w-[120px]">
 
                                         @if($equipo->estado == 'en_uso')

@@ -32,8 +32,11 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-4">
 
                 <!-- Toggle Dark Mode -->
-                <button type="button" x-data="{ dark: document.documentElement.classList.contains('dark') }" 
-                x-on:click="dark = !dark
+                <button type="button" x-data="{
+                    dark: document.documentElement.classList.contains('dark'),
+                    ready: false
+                }" x-init="$nextTick(() => ready = true)" x-on:click="
+                    dark = !dark;
                     if (dark) {
                         document.documentElement.classList.add('dark');
                         localStorage.theme = 'dark';
@@ -41,10 +44,24 @@
                         document.documentElement.classList.remove('dark');
                         localStorage.theme = 'light';
                     }
-                " 
-                x-bind:class="dark ? 'bg-[#07384a] border-[#0b4b60]' : 'bg-[#fff0b8] border-[#ffe08a]'" class="relative flex items-center w-[92px] h-[46px] rounded-full border transition-all duration-500 ease-in-out shadow-inner p-[5px] overflow-hidden">
+                " x-bind:class="[
+                    dark ? 'bg-[#07384a] border-[#0b4b60]' : 'bg-[#fff0b8] border-[#ffe08a]',
+                    ready ? 'transition-all duration-500 ease-in-out' : ''
+                ]"
+                    class="relative flex items-center w-[92px] h-[46px] rounded-full border shadow-inner p-[5px] overflow-hidden">
 
-                    <div x-bind:class="dark ? 'translate-x-[46px] bg-sky-400' : 'translate-x-0 bg-yellow-400'" class="relative z-20 w-9 h-9 rounded-full shadow-lg flex items-center justify-center transform transition-all duration-500 ease-in-out">
+                    <template x-if="dark">
+                        <x-heroicon-o-sun class="absolute left-[14px] w-5 h-5 text-white/60" />
+                    </template>
+
+                    <template x-if="!dark">
+                        <x-heroicon-o-moon class="absolute right-[14px] w-5 h-5 text-slate-500/60" />
+                    </template>
+
+                    <div x-bind:class="[
+                        dark ? 'translate-x-[46px] bg-sky-400' : 'translate-x-0 bg-yellow-400',
+                        ready ? 'transition-all duration-500 ease-in-out' : ''
+                    ]" class="relative z-20 w-9 h-9 rounded-full shadow-lg flex items-center justify-center transform">
 
                         <template x-if="!dark">
                             <x-heroicon-o-sun class="w-5 h-5 text-white" />
@@ -66,7 +83,25 @@
                         <button
                             class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-slate-300 bg-white dark:bg-slate-800 hover:text-gray-700 dark:hover:text-white focus:outline-none transition ease-in-out duration-150">
 
-                            <div>{{ Auth::user()->name }}</div>
+                            <div class="flex items-center gap-3">
+
+                                @if(Auth::user()->foto)
+
+                                    <img src="{{ asset('storage/' . Auth::user()->foto) }}"
+                                        class="w-9 h-9 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700">
+
+                                @else
+
+                                    <div
+                                        class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold">
+                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                    </div>
+
+                                @endif
+
+                                <span>{{ Auth::user()->name }}</span>
+
+                            </div>
 
                             <div class="ms-1">
 

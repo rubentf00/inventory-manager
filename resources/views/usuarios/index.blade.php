@@ -108,9 +108,9 @@
                 <section class="flex-1 min-w-0">
 
                     <div
-                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-x-auto border border-slate-200 dark:border-slate-700">
 
-                        <table class="w-full text-slate-700 dark:text-slate-300">
+                        <table class="w-full min-w-[950px] text-slate-700 dark:text-slate-300">
 
                             <thead class="bg-slate-100 dark:bg-slate-700">
 
@@ -118,7 +118,7 @@
                                     <th class="p-4 text-left text-slate-900 dark:text-white">Nombre</th>
                                     <th class="p-4 text-left text-slate-900 dark:text-white">Email</th>
                                     <th class="p-4 text-left text-slate-900 dark:text-white">Rol</th>
-                                    <th class="p-4 text-left text-slate-900 dark:text-white">Acciones</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white min-w-[260px]">Acciones</th>
                                 </tr>
 
                             </thead>
@@ -130,8 +130,26 @@
                                     <tr
                                         class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition {{ request('destacado') == $usuario->id ? 'bg-green-100 dark:bg-green-900/30 ring-2 ring-green-400' : '' }}">
 
-                                        <td class="p-4 font-semibold text-slate-900 dark:text-white">
-                                            {{ $usuario->name }}
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-3 min-w-[190px]">
+
+                                                @if($usuario->foto)
+                                                    <img src="{{ asset('storage/' . $usuario->foto) }}"
+                                                        class="w-9 h-9 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700 shrink-0">
+                                                @else
+                                                    <div
+                                                        class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold shrink-0">
+                                                        {{ strtoupper(substr($usuario->name, 0, 1)) }}
+                                                    </div>
+                                                @endif
+
+                                                <div class="min-w-0">
+                                                    <p class="font-semibold text-slate-900 dark:text-white truncate">
+                                                        {{ $usuario->name }}
+                                                    </p>
+                                                </div>
+
+                                            </div>
                                         </td>
 
                                         <td class="p-4 text-slate-700 dark:text-slate-300">
@@ -165,27 +183,31 @@
 
                                         </td>
 
-                                        <td class="p-4 flex gap-3 flex-wrap">
+                                        <td class="p-4 text-slate-700 dark:text-slate-200">
+                                            <div class="flex gap-2 flex-nowrap whitespace-nowrap">
 
-                                            <a href="{{ route('usuarios.show', $usuario) }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                Ver
-                                            </a>
+                                                <a href="{{ route('usuarios.show', $usuario) }}"
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Ver
+                                                </a>
 
-                                            <a href="{{ route('usuarios.edit', $usuario) }}" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
-                                                Editar
-                                            </a>
+                                                <a href="{{ route('usuarios.edit', $usuario) }}"
+                                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Editar
+                                                </a>
 
-                                            <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST"
-                                                onsubmit="return confirm('¿Seguro que quieres eliminar este usuario?');">
-                                                @csrf
-                                                @method('DELETE')
+                                                <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST"
+                                                    onsubmit="return confirm('¿Seguro que quieres eliminar este usuario?');">
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                                <button type="submit"
-                                                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                    Eliminar
-                                                </button>
+                                                    <button type="submit"
+                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Eliminar
+                                                    </button>
 
-                                            </form>
+                                                </form>
+                                            </div>
 
                                         </td>
 

@@ -7,6 +7,7 @@ use App\Models\Departamento;
 use App\Models\Sede;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -70,7 +71,14 @@ class UserController extends Controller
             'rol' => 'required|in:Administrador,Tecnico,Empleado',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        $foto = null;
+
+        if ($request->hasFile('foto')) {
+            $foto = $request->file('foto')->store('perfiles', 'public');
+        }
 
         $usuario = User::create([
             'name' => $request->name,
@@ -78,6 +86,7 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
+            'foto' => $foto,
         ]);
 
         $usuario->assignRole($request->rol);
@@ -110,13 +119,23 @@ class UserController extends Controller
             'rol' => 'required|in:Administrador,Tecnico,Empleado',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
+
+        if ($request->hasFile('foto')) {
+            if ($usuario->foto) {
+                Storage::disk('public')->delete($usuario->foto);
+            }
+
+            $usuario->foto = $request->file('foto')->store('perfiles', 'public');
+        }
 
         $usuario->update([
             'name' => $request->name,
             'email' => $request->email,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
+            'foto' => $usuario->foto,
         ]);
 
         if ($request->filled('password')) {
@@ -141,10 +160,15 @@ class UserController extends Controller
         }
 
         $admins = User::role('Administrador')->count();
+
         if ($usuario->hasRole('Administrador') && $admins <= 1) {
             return redirect()
                 ->route('usuarios.index')
                 ->with('error', 'No puedes eliminar al único administrador del sistema.');
+        }
+
+        if ($usuario->foto) {
+            Storage::disk('public')->delete($usuario->foto);
         }
 
         $usuario->delete();
@@ -153,5 +177,4 @@ class UserController extends Controller
             ->route('usuarios.index')
             ->with('success', 'Usuario eliminado correctamente');
     }
-
 }
