@@ -87,4 +87,25 @@
         </div>
     </a>
 
+    <a href="{{ route('transfers.historial.general') }}"
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+
+        <div class="w-14 h-14 mb-5">
+            <x-heroicon-o-arrow-path class="w-full h-full text-purple-600" />
+        </div>
+
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 transition">
+            Historial de traspasos
+        </h2>
+
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Consulta el historial de traspasos relacionados con tu sede.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-purple-600">
+            Ver historial →
+        </div>
+
+    </a>
+
 </div>

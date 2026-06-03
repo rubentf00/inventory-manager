@@ -30,6 +30,12 @@
                         </x-nav-link>
                     @endrole
 
+                    @role('Administrador|Tecnico|Sede')
+                        <x-nav-link :href="route('transfers.historial.general')" :active="request()->routeIs('transfers.historial.general')">
+                            Historial
+                        </x-nav-link>
+                    @endrole
+
                 </div>
 
             </div>
@@ -43,44 +49,28 @@
                     ready: false
                 }" x-init="$nextTick(() => ready = true)"
                     x-on:click="
-                    dark = !dark;
-                    if (dark) {
-                        document.documentElement.classList.add('dark');
-                        localStorage.theme = 'dark';
-                    } else {
-                        document.documentElement.classList.remove('dark');
-                        localStorage.theme = 'light';
-                    }
-                "
+        dark = !dark;
+        if (dark) {
+            document.documentElement.classList.add('dark');
+            localStorage.theme = 'dark';
+        } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.theme = 'light';
+        }
+    "
                     x-bind:class="[
                         dark ? 'bg-[#07384a] border-[#0b4b60]' : 'bg-[#fff0b8] border-[#ffe08a]',
-                        ready ? 'transition-all duration-500 ease-in-out' : ''
+                        ready ? 'transition-all duration-300 ease-in-out' : ''
                     ]"
-                    class="relative flex items-center w-[92px] h-[46px] rounded-full border shadow-inner p-[5px] overflow-hidden">
-
-                    <template x-if="dark">
-                        <x-heroicon-o-sun class="absolute left-[14px] w-5 h-5 text-white/60" />
-                    </template>
+                    class="w-9 h-9 rounded-full border shadow flex items-center justify-center overflow-hidden">
 
                     <template x-if="!dark">
-                        <x-heroicon-o-moon class="absolute right-[14px] w-5 h-5 text-slate-500/60" />
+                        <x-heroicon-o-sun class="w-5 h-5 text-yellow-500" />
                     </template>
 
-                    <div x-bind:class="[
-                        dark ? 'translate-x-[46px] bg-sky-400' : 'translate-x-0 bg-yellow-400',
-                        ready ? 'transition-all duration-500 ease-in-out' : ''
-                    ]"
-                        class="relative z-20 w-9 h-9 rounded-full shadow-lg flex items-center justify-center transform">
-
-                        <template x-if="!dark">
-                            <x-heroicon-o-sun class="w-5 h-5 text-white" />
-                        </template>
-
-                        <template x-if="dark">
-                            <x-heroicon-o-moon class="w-5 h-5 text-white" />
-                        </template>
-
-                    </div>
+                    <template x-if="dark">
+                        <x-heroicon-o-moon class="w-5 h-5 text-sky-300" />
+                    </template>
 
                 </button>
 
@@ -185,6 +175,12 @@
             @role('Administrador|Tecnico|Sede')
                 <x-responsive-nav-link :href="route('transfers.pendientes')" :active="request()->routeIs('transfers.pendientes')">
                     Traspasos
+                </x-responsive-nav-link>
+            @endrole
+
+            @role('Administrador|Tecnico|Sede')
+                <x-responsive-nav-link :href="route('transfers.historial.general')" :active="request()->routeIs('transfers.historial.general')">
+                    Historial
                 </x-responsive-nav-link>
             @endrole
 

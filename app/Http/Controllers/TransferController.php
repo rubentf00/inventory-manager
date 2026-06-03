@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Equipo;
 use App\Models\Transfer;
-use App\Models\User;
 use App\Models\Sede;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\EquipoAsignado;
@@ -247,6 +247,57 @@ class TransferController extends Controller
             'sedes',
             'fromSedeId',
             'toSedeId'
+        ));
+    }
+
+    public function historialGeneral(Request $request)
+    {
+        $user = auth()->user();
+
+        $fromSedeId = $request->input('from_sede_id');
+        $toSedeId = $request->input('to_sede_id');
+        $estado = $request->input('estado');
+
+        $query = Transfer::with(['equipo', 'fromSede', 'toSede', 'fromUser', 'toUser']);
+
+        if ($user->hasRole('Sede')) {
+            $query->where(function ($q) use ($user) {
+                $q->where('from_sede_id', $user->sede_id)
+                    ->orWhere('to_sede_id', $user->sede_id);
+            });
+        }
+
+        if ($user->hasRole('Tecnico')) {
+            $query->where(function ($q) {
+                $q->where('from_sede_id', config('inventario.sede_tecnica_id'))
+                    ->orWhere('to_sede_id', config('inventario.sede_tecnica_id'));
+            });
+        }
+
+        if ($user->hasRole('Administrador')) {
+            $query->when($fromSedeId, function ($q) use ($fromSedeId) {
+                $q->where('from_sede_id', $fromSedeId);
+            });
+
+            $query->when($toSedeId, function ($q) use ($toSedeId) {
+                $q->where('to_sede_id', $toSedeId);
+            });
+        }
+
+        $query->when($estado, function ($q) use ($estado) {
+            $q->where('estado', $estado);
+        });
+
+        $transfers = $query->orderBy('created_at', 'desc')->get();
+
+        $sedes = Sede::orderBy('nombre')->get();
+
+        return view('transfers.historial-general', compact(
+            'transfers',
+            'sedes',
+            'fromSedeId',
+            'toSedeId',
+            'estado'
         ));
     }
 }

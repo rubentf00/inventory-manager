@@ -60,6 +60,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:Administrador|Tecnico|Sede')->group(function () {
         Route::get('/transfers/pendientes', [TransferController::class, 'pendientes'])->name('transfers.pendientes');
+
+        Route::get('/transfers/historial', [TransferController::class, 'historialGeneral'])
+            ->name('transfers.historial.general');
     });
 
     Route::get('/equipos/{equipo}', [EquipoController::class, 'show'])->name('equipos.show');
