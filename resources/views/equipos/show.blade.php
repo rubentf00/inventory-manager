@@ -16,6 +16,13 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div
+                class="bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-5 py-4 rounded-xl mb-6">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="flex justify-between items-center mb-10">
             <div>
                 <h1 class="text-4xl font-bold text-slate-900 dark:text-white">Ficha del equipo</h1>
@@ -77,17 +84,31 @@
                             @endrole
                         @endif
                     @endif
+                @endif
 
-                    @if ($equipo->estado == 'pendiente_envio')
-                        @php
-                            $transferActivo = $equipo->transfers
-                                ->where('estado', 'aprobado')
-                                ->sortByDesc('fecha_traspaso')
-                                ->first();
-                        @endphp
+                @if ($equipo->estado == 'pendiente_envio')
+                    @php
+                        $transferActivo = $equipo->transfers
+                            ->where('estado', 'aprobado')
+                            ->sortByDesc('fecha_traspaso')
+                            ->first();
+                    @endphp
 
-                        @if ($transferActivo)
-                            @role('Administrador|Tecnico')
+                    @if ($transferActivo)
+                        @role('Administrador|Tecnico')
+                            <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
+                                onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition">
+                                    Confirmar envío
+                                </button>
+                            </form>
+                        @endrole
+
+                        @role('Sede')
+                            @if ($transferActivo->from_sede_id == auth()->user()->sede_id)
                                 <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
                                     onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
                                     @csrf
@@ -97,22 +118,8 @@
                                         Confirmar envío
                                     </button>
                                 </form>
-                            @endrole
-
-                            @role('Sede')
-                                @if ($transferActivo->from_sede_id == auth()->user()->sede_id)
-                                    <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
-                                        onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                            class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition">
-                                            Confirmar envío
-                                        </button>
-                                    </form>
-                                @endif
-                            @endrole
-                        @endif
+                            @endif
+                        @endrole
                     @endif
                 @endif
 

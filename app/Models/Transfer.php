@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Equipo;
 use App\Models\User;
+use App\Models\Sede;
 
 class Transfer extends Model
 {

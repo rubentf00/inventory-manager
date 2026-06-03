@@ -223,6 +223,7 @@
                                                     @php
                                                         $tPendEnvio = $equipo->transfers
                                                             ->where('estado', 'aprobado')
+                                                            ->where('from_sede_id', 11) // ← añade esto
                                                             ->sortByDesc('fecha_traspaso')
                                                             ->first();
                                                     @endphp
@@ -278,7 +279,7 @@
                                                     </form>
                                                 @else
                                                     <form action="{{ route('equipos.restore', $equipo) }}" method="POST"
-                                                        onsubmit="return confirm('Seguro que quieres dar de alta este equipo?');">
+                                                        onsubmit="return confirm('¿Seguro que quieres dar de alta este equipo?');">
 
                                                         @csrf
                                                         @method('PATCH')

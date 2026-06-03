@@ -82,7 +82,7 @@ class TransferController extends Controller
         } else {
 
             $equipo->update([
-                'sede_id' => auth()->user()->sede_id,
+                'sede_id' => $fromSedeId,
                 'empleado_id' => null,
                 'estado' => 'pendiente_envio',
             ]);
@@ -159,7 +159,7 @@ class TransferController extends Controller
 
         $transfer->equipo->update([
             'sede_id' => $transfer->from_sede_id,
-            'estado' => 'en_uso',
+            'estado' => $transfer->equipo->empleado_id ? 'en_uso' : 'en_almacen',
         ]);
 
         return back()->with('success', 'Traspaso rechazado.');

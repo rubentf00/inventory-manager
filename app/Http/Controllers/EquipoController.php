@@ -15,6 +15,7 @@ use App\Exports\EquipoFichaExport;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\EquipoAsignado;
+use App\Mail\EquipoRecibido;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class EquipoController extends Controller
@@ -381,6 +382,15 @@ class EquipoController extends Controller
             'empleado_id' => null,
             'estado' => $esTecnicoDestino ? 'en_almacen' : 'en_uso',
         ]);
+
+        try {
+            $destinatarios = User::role(['Administrador', 'Tecnico'])->get();
+            foreach ($destinatarios as $destinatario) {
+                Mail::to($destinatario->email)->send(new EquipoRecibido($equipo, $transfer, auth()->user()));
+            }
+        } catch (\Exception $e) {
+            // La llegada se confirma aunque falle el email
+        }
 
         return redirect()
             ->route('equipos.show', $equipo)
