@@ -20,6 +20,12 @@ class EquiposExport implements FromCollection, WithHeadings
     public function collection()
     {
         return Equipo::with('empleado')
+            ->when(auth()->user()->hasRole('Tecnico') || auth()->user()->hasRole('Sede'), function ($query) {
+                $query->where('sede_id', auth()->user()->sede_id);
+            })
+            ->when(!auth()->user()->hasRole('Tecnico') && !auth()->user()->hasRole('Sede') && $this->request->sede_id, function ($query) {
+                $query->where('sede_id', $this->request->sede_id);
+            })
             ->when($this->request->buscar, function ($query) {
                 $buscar = $this->request->buscar;
 

@@ -14,7 +14,7 @@
                     @else
                         El traspaso se ejecutará de forma inmediata.
                     @endrole
-                </p>
+                </p>      
             </div>
 
             <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8">

@@ -223,7 +223,10 @@
                                                     @php
                                                         $tPendEnvio = $equipo->transfers
                                                             ->where('estado', 'aprobado')
-                                                            ->where('from_sede_id', 11) // ← añade esto
+                                                            ->where(
+                                                                'from_sede_id',
+                                                                config('inventario.sede_tecnica_id'),
+                                                            )
                                                             ->sortByDesc('fecha_traspaso')
                                                             ->first();
                                                     @endphp
@@ -245,7 +248,7 @@
                                                     @php
                                                         $tActivo = $equipo->transfers
                                                             ->where('estado', 'aprobado')
-                                                            ->where('to_sede_id', 11)
+                                                            ->where('to_sede_id', config('inventario.sede_tecnica_id'))
                                                             ->sortByDesc('fecha_traspaso')
                                                             ->first();
                                                     @endphp

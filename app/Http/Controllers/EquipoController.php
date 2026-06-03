@@ -105,7 +105,7 @@ class EquipoController extends Controller
         $ubicaciones = Sede::orderBy('nombre')->get();
         $departamentos = Departamento::orderBy('nombre')->get();
 
-        return view('equipos.create', compact('empleados', 'categorias', 'ubicaciones', 'departamentos'));
+        return view('equipos.create', compact('empleados', 'sedes', 'categorias', 'ubicaciones', 'departamentos'));
     }
 
     /**
@@ -145,7 +145,9 @@ class EquipoController extends Controller
             'modelo' => $request->modelo,
             'estado' => $request->empleado_id ? 'en_uso' : ($request->estado ?? 'en_almacen'),
             'empleado_id' => $request->empleado_id,
-            'sede_id' => $request->sede_id,
+            'sede_id' => auth()->user()->hasRole('Tecnico')
+                ? auth()->user()->sede_id
+                : $request->sede_id,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
@@ -158,6 +160,9 @@ class EquipoController extends Controller
         if ($equipo->empleado_id) {
 
             Transfer::create([
+                'estado' => 'completado',
+                'from_sede_id' => $equipo->sede_id,
+                'to_sede_id' => $equipo->sede_id,
                 'equipo_id' => $equipo->getKey(),
                 'from_user_id' => null,
                 'to_user_id' => $equipo->empleado_id,
@@ -178,8 +183,19 @@ class EquipoController extends Controller
             ->with('success', 'Equipo creado correctamente');
     }
 
+    private function autorizarEquipo(Equipo $equipo): void
+    {
+        if (
+            auth()->user()->hasRole('Tecnico') && $equipo->sede_id != auth()->user()->sede_id
+        ) {
+            abort(403);
+        }
+    }
+
     public function show(Equipo $equipo)
     {
+
+        $this->autorizarEquipo($equipo);
 
         if (auth()->user()->hasRole('Sede')) {
             $userSedeId = auth()->user()->sede_id;
@@ -209,7 +225,7 @@ class EquipoController extends Controller
                 ->sortByDesc('fecha_traspaso')
                 ->first();
 
-            if ($transferActivo && $transferActivo->to_sede_id !== 11) {
+            if ($transferActivo->to_sede_id !== config('inventario.sede_tecnica_id')) {
                 return redirect()
                     ->route('transfers.pendientes')
                     ->with('info', 'Este equipo está en tránsito hacia una sede. Puedes seguirlo desde aquí.');
@@ -224,6 +240,8 @@ class EquipoController extends Controller
      */
     public function edit(Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         $empleados = User::role(['Sede', 'Tecnico'])->orderBy('name')->get();
         $categorias = Categoria::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
@@ -237,6 +255,8 @@ class EquipoController extends Controller
      */
     public function update(Request $request, Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         $request->validate([
             'etiqueta' => 'required|string|max:255|unique:equipos,etiqueta,' . $equipo->getKey(),
             'numero_serie' => 'nullable|string|max:255',
@@ -278,7 +298,9 @@ class EquipoController extends Controller
                 ? 'en_uso'
                 : ($request->estado === 'en_uso' ? 'en_almacen' : $request->estado),
             'empleado_id' => $request->empleado_id,
-            'sede_id' => $request->sede_id,
+            'sede_id' => auth()->user()->hasRole('Tecnico')
+                ? auth()->user()->sede_id
+                : $request->sede_id,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
             'fecha_compra' => $request->fecha_compra,
@@ -294,6 +316,9 @@ class EquipoController extends Controller
                 'equipo_id' => $equipo->getKey(),
                 'from_user_id' => $empleadoAnterior,
                 'to_user_id' => $equipo->empleado_id,
+                'estado' => 'completado',
+                'from_sede_id' => $equipo->sede_id,
+                'to_sede_id' => $equipo->sede_id,
                 'motivo' => 'Cambio de empleado asignado desde edición',
                 'fecha_traspaso' => now(),
             ]);
@@ -318,6 +343,8 @@ class EquipoController extends Controller
      */
     public function destroy(Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         $equipo->update([
             'estado' => 'baja',
         ]);
@@ -332,6 +359,8 @@ class EquipoController extends Controller
      */
     public function restore(Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         $equipo->update([
             'estado' => $equipo->empleado_id ? 'en_uso' : 'en_almacen',
         ]);
@@ -357,7 +386,7 @@ class EquipoController extends Controller
             return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
         }
 
-        $esTecnicoDestino = $transfer->to_sede_id == 11;
+        $esTecnicoDestino = $transfer->to_sede_id == config('inventario.sede_tecnica_id');
 
         if ($esTecnicoDestino) {
             if (!auth()->user()->hasRole('Administrador') && !auth()->user()->hasRole('Tecnico')) {
@@ -399,6 +428,8 @@ class EquipoController extends Controller
 
     public function exportarFichaPdf(Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         $equipo->load([
             'sede',
             'transfers.fromUser',
@@ -411,6 +442,8 @@ class EquipoController extends Controller
 
     public function exportarFichaExcel(Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         return Excel::download(
             new EquipoFichaExport($equipo),
             'ficha-equipo-' . $equipo->etiqueta . '.xlsx',
@@ -419,6 +452,8 @@ class EquipoController extends Controller
 
     public function descargarQr(Equipo $equipo)
     {
+        $this->autorizarEquipo($equipo);
+
         $qr = QrCode::format('svg')
             ->size(400)
             ->generate(route('equipos.show', $equipo));

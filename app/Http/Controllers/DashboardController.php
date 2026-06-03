@@ -31,10 +31,13 @@ class DashboardController extends Controller
                     ->orWhere('numero_serie', 'like', "%$buscar%")
                     ->orWhere('estado', 'like', "%$buscar%")
                     ->orWhere('categoria', 'like', "%$buscar%")
-                    ->orWhere('departamento', 'like', "%$buscar%");
+                    ->orWhere('departamento', 'like', "%$buscar%")
+                    ->orWhereHas('categoriaRel', function ($q) use ($buscar) {
+                        $q->where('nombre', 'like', "%$buscar%");
+                    });
             })
-                ->orWhereHas('categoriaRel', function ($query) use ($buscar) {
-                    $query->where('nombre', 'like', "%$buscar%");
+                ->when(auth()->user()->hasRole('Tecnico') || auth()->user()->hasRole('Sede'), function ($query) {
+                    $query->where('sede_id', auth()->user()->sede_id);
                 })
                 ->limit(5)
                 ->get();

@@ -42,8 +42,7 @@
                     @endphp
 
                     @if ($transferActivo)
-                        @if ($transferActivo->to_sede_id == 11)
-                            {{-- Va al técnico: admin o técnico confirman --}}
+                        @if ($transferActivo->to_sede_id == config('inventario.sede_tecnica_id'))
                             @role('Administrador|Tecnico')
                                 <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
                                     onsubmit="return confirm('¿Confirmas que este equipo ha llegado?');">
@@ -56,7 +55,6 @@
                                 </form>
                             @endrole
                         @else
-                            {{-- Va a una sede: solo esa sede o admin confirman --}}
                             @role('Administrador')
                                 <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
                                     onsubmit="return confirm('¿Confirmas que este equipo ha llegado?');">
@@ -346,7 +344,7 @@
             </table>
         </div>
 
-        @role('Administrador|Tecnico|Sede')
+        @role('Administrador|Tecnico')
             <div
                 class="mt-10 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 transition-colors">
 

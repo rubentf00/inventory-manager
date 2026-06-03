@@ -23,7 +23,7 @@ class TransferController extends Controller
 
         if (auth()->user()->hasRole('Sede')) {
 
-            $sedesDestino = Sede::where('id', 11)
+            $sedesDestino = Sede::where('id', config('inventario.sede_tecnica_id'))
                 ->orderBy('nombre')
                 ->get();
 
@@ -91,7 +91,7 @@ class TransferController extends Controller
 
         $mensaje = $esSede
             ? 'Solicitud de traspaso enviada. Pendiente de aprobación.'
-            : 'Traspaso realizado correctamente.';
+            : 'Traspaso aprobado. Queda pendiente confirmar el envío físico';
 
         return redirect()
             ->route('equipos.show', $equipo)
@@ -130,7 +130,7 @@ class TransferController extends Controller
             return back()->with('error', 'Este equipo no está pendiente de envío.');
         }
 
-        if (auth()->user()->hasRole('Tecnico') && $transfer->from_sede_id !== 11) {
+        if (auth()->user()->hasRole('Tecnico') && $transfer->from_sede_id !== config('inventario.sede_tecnica_id')) {
             abort(403);
         }
 
@@ -165,16 +165,28 @@ class TransferController extends Controller
         return back()->with('success', 'Traspaso rechazado.');
     }
 
-    public function pendientes()
+    public function pendientes(Request $request)
     {
         $esSede = auth()->user()->hasRole('Sede');
+        $esAdmin = auth()->user()->hasRole('Administrador');
         $sedeId = auth()->user()->sede_id;
+
+        $fromSedeId = $request->input('from_sede_id');
+        $toSedeId = $request->input('to_sede_id');
 
         $pendientesQuery = Transfer::with(['equipo', 'fromUser', 'toUser', 'fromSede', 'toSede'])
             ->where('estado', 'pendiente');
 
         if ($esSede) {
             $pendientesQuery->where('from_sede_id', $sedeId);
+        }
+
+        if ($esAdmin && $fromSedeId) {
+            $pendientesQuery->where('from_sede_id', $fromSedeId);
+        }
+
+        if ($esAdmin && $toSedeId) {
+            $pendientesQuery->where('to_sede_id', $toSedeId);
         }
 
         $pendientes = $pendientesQuery->orderBy('created_at', 'desc')->get();
@@ -192,6 +204,14 @@ class TransferController extends Controller
             });
         }
 
+        if ($esAdmin && $fromSedeId) {
+            $pendientesEnvioQuery->where('from_sede_id', $fromSedeId);
+        }
+
+        if ($esAdmin && $toSedeId) {
+            $pendientesEnvioQuery->where('to_sede_id', $toSedeId);
+        }
+
         $pendientesEnvio = $pendientesEnvioQuery->orderBy('created_at', 'desc')->get();
 
         $enTransitoQuery = Transfer::with(['equipo', 'fromSede', 'toSede'])
@@ -207,8 +227,26 @@ class TransferController extends Controller
             });
         }
 
+        if ($esAdmin && $fromSedeId) {
+            $enTransitoQuery->where('from_sede_id', $fromSedeId);
+        }
+
+        if ($esAdmin && $toSedeId) {
+            $enTransitoQuery->where('to_sede_id', $toSedeId);
+        }
+
         $enTransito = $enTransitoQuery->orderBy('created_at', 'desc')->get();
 
-        return view('transfers.pendientes', compact('pendientes', 'pendientesEnvio', 'enTransito', 'esSede'));
+        $sedes = Sede::orderBy('nombre')->get();
+
+        return view('transfers.pendientes', compact(
+            'pendientes',
+            'pendientesEnvio',
+            'enTransito',
+            'esSede',
+            'sedes',
+            'fromSedeId',
+            'toSedeId'
+        ));
     }
 }

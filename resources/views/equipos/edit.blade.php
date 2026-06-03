@@ -90,7 +90,7 @@
                 </div>
 
                 <div>
-                    <label class="block font-semibold mb-2">Sede asignad</label>
+                    <label class="block font-semibold mb-2">Sede asignada</label>
                     <select name="sede_id" id="sede_id"
                         class="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3">
 

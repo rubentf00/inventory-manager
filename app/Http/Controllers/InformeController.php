@@ -21,6 +21,12 @@ class InformeController extends Controller
     public function exportPdf(Request $request)
     {
         $equipos = Equipo::with('empleado')
+            ->when(auth()->user()->hasRole('Tecnico') || auth()->user()->hasRole('Sede'), function ($query) {
+                $query->where('sede_id', auth()->user()->sede_id);
+            })
+            ->when(!auth()->user()->hasRole('Tecnico') && !auth()->user()->hasRole('Sede') && $request->sede_id, function ($query) use ($request) {
+                $query->where('sede_id', $request->sede_id);
+            })
             ->when($request->buscar, function ($query) use ($request) {
                 $buscar = $request->buscar;
 
