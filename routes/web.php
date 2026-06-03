@@ -56,6 +56,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:Administrador|Tecnico')->group(function () {
         Route::patch('/transfers/{transfer}/aprobar', [TransferController::class, 'aprobar'])->name('transfers.aprobar');
         Route::patch('/transfers/{transfer}/rechazar', [TransferController::class, 'rechazar'])->name('transfers.rechazar');
+    });
+
+    Route::middleware('role:Administrador|Tecnico|Sede')->group(function () {
         Route::get('/transfers/pendientes', [TransferController::class, 'pendientes'])->name('transfers.pendientes');
     });
 

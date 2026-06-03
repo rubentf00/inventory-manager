@@ -30,7 +30,19 @@ class EquipoController extends Controller
         $query = Equipo::query();
 
         if (auth()->user()->hasRole('Sede')) {
-            $query->where('sede_id', auth()->user()->sede_id);
+            $userSedeId = auth()->user()->sede_id;
+
+            $transfersPendientesIds = Transfer::where('from_sede_id', $userSedeId)
+                ->where('estado', 'aprobado')
+                ->whereHas('equipo', function ($q) {
+                    $q->where('estado', 'pendiente_envio');
+                })
+                ->pluck('equipo_id');
+
+            $query->where(function ($q) use ($userSedeId, $transfersPendientesIds) {
+                $q->where('sede_id', $userSedeId)
+                    ->orWhereIn('id', $transfersPendientesIds);
+            });
         }
 
         if (auth()->user()->hasRole('Tecnico')) {
@@ -38,6 +50,7 @@ class EquipoController extends Controller
         }
 
         $equipos = $query
+            ->with(['sede', 'transfers'])
             ->when($buscar, function ($query, $buscar) {
                 $query->where(function ($q) use ($buscar) {
                     $q->where('etiqueta', 'like', '%' . $buscar . '%')
@@ -85,6 +98,7 @@ class EquipoController extends Controller
      */
     public function create()
     {
+        $empleados = User::role(['Sede', 'Tecnico'])->orderBy('name')->get();
         $sedes = Sede::orderBy('nombre')->get();
         $categorias = Categoria::orderBy('nombre')->get();
         $ubicaciones = Sede::orderBy('nombre')->get();
@@ -166,8 +180,17 @@ class EquipoController extends Controller
     public function show(Equipo $equipo)
     {
 
-        if (auth()->user()->hasRole('Sede') && $equipo->sede_id !== auth()->user()->sede_id) {
-            abort(403);
+        if (auth()->user()->hasRole('Sede')) {
+            $userSedeId = auth()->user()->sede_id;
+
+            $tieneTransferDesdeSuSede = $equipo->transfers()
+                ->where('from_sede_id', $userSedeId)
+                ->where('estado', 'aprobado')
+                ->exists();
+
+            if ($equipo->sede_id !== $userSedeId && !$tieneTransferDesdeSuSede) {
+                abort(403);
+            }
         }
 
         $equipo->load([
@@ -175,6 +198,22 @@ class EquipoController extends Controller
             'transfers.fromSede',
             'transfers.toSede',
         ]);
+
+        if (
+            auth()->user()->hasRole('Tecnico')
+            && $equipo->estado === 'en_transito'
+        ) {
+            $transferActivo = $equipo->transfers
+                ->where('estado', 'aprobado')
+                ->sortByDesc('fecha_traspaso')
+                ->first();
+
+            if ($transferActivo && $transferActivo->to_sede_id !== 11) {
+                return redirect()
+                    ->route('transfers.pendientes')
+                    ->with('info', 'Este equipo está en tránsito hacia una sede. Puedes seguirlo desde aquí.');
+            }
+        }
 
         return view('equipos.show', compact('equipo'));
     }
@@ -317,11 +356,22 @@ class EquipoController extends Controller
             return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
         }
 
-        if (
-            auth()->user()->hasRole('Sede')
-            && $transfer->to_sede_id !== auth()->user()->sede_id
-        ) {
-            abort(403);
+        $esTecnicoDestino = $transfer->to_sede_id == 11;
+
+        if ($esTecnicoDestino) {
+            if (!auth()->user()->hasRole('Administrador') && !auth()->user()->hasRole('Tecnico')) {
+                abort(403);
+            }
+        } else {
+            if (auth()->user()->hasRole('Tecnico')) {
+                abort(403);
+            }
+            if (
+                auth()->user()->hasRole('Sede')
+                && $transfer->to_sede_id !== auth()->user()->sede_id
+            ) {
+                abort(403);
+            }
         }
 
         $transfer->update(['estado' => 'completado']);
@@ -329,7 +379,7 @@ class EquipoController extends Controller
         $equipo->update([
             'sede_id' => $transfer->to_sede_id,
             'empleado_id' => null,
-            'estado' => $transfer->to_sede_id == 11 ? 'en_reparacion' : 'en_uso',
+            'estado' => $esTecnicoDestino ? 'en_almacen' : 'en_uso',
         ]);
 
         return redirect()

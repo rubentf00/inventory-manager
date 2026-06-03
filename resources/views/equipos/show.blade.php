@@ -2,7 +2,14 @@
 
     <div class="max-w-5xl mx-auto p-8">
 
-        @if(session('success'))
+        @if (session('info'))
+            <div
+                class="bg-blue-100 dark:bg-blue-900/40 border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 px-5 py-4 rounded-xl mb-6">
+                {{ session('info') }}
+            </div>
+        @endif
+
+        @if (session('success'))
             <div
                 class="bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-300 px-5 py-4 rounded-xl mb-6">
                 {{ session('success') }}
@@ -19,7 +26,7 @@
 
             <div class="flex gap-3">
 
-                @if($equipo->estado == 'en_transito')
+                @if ($equipo->estado == 'en_transito')
                     @php
                         $transferActivo = $equipo->transfers
                             ->where('estado', 'aprobado')
@@ -27,75 +34,97 @@
                             ->first();
                     @endphp
 
-                    @role('Administrador|Tecnico')
-                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
-                        onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit"
-                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
-                            Confirmar llegada
-                        </button>
-                    </form>
-                    @endrole
+                    @if ($transferActivo)
+                        @if ($transferActivo->to_sede_id == 11)
+                            {{-- Va al técnico: admin o técnico confirman --}}
+                            @role('Administrador|Tecnico')
+                                <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
+                                    onsubmit="return confirm('¿Confirmas que este equipo ha llegado?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
+                                        Confirmar llegada
+                                    </button>
+                                </form>
+                            @endrole
+                        @else
+                            {{-- Va a una sede: solo esa sede o admin confirman --}}
+                            @role('Administrador')
+                                <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
+                                    onsubmit="return confirm('¿Confirmas que este equipo ha llegado?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
+                                        Confirmar llegada
+                                    </button>
+                                </form>
+                            @endrole
 
-                    @role('Sede')
-                    @if($transferActivo && $transferActivo->to_sede_id == auth()->user()->sede_id)
-                        <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
-                            onsubmit="return confirm('¿Confirmas que este equipo ha llegado a tu sede?');">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit"
-                                class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
-                                Confirmar llegada
-                            </button>
-                        </form>
-                    @endif
-                    @endrole
-                @endif
-
-                @if($equipo->estado == 'pendiente_envio')
-                    @php
-                        $transferActivo = $equipo->transfers
-                            ->where('estado', 'aprobado')
-                            ->sortByDesc('fecha_traspaso')
-                            ->first();
-                    @endphp
-
-                    @if($transferActivo)
-                        @role('Administrador|Tecnico')
-                        <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
-                            onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit"
-                                class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition">
-                                Confirmar envío
-                            </button>
-                        </form>
-                        @endrole
-
-                        @role('Sede')
-                        @if($transferActivo->from_sede_id == auth()->user()->sede_id)
-                            <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
-                                onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit"
-                                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition">
-                                    Confirmar envío
-                                </button>
-                            </form>
+                            @role('Sede')
+                                @if ($transferActivo->to_sede_id == auth()->user()->sede_id)
+                                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
+                                        onsubmit="return confirm('¿Confirmas que este equipo ha llegado a tu sede?');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
+                                            Confirmar llegada
+                                        </button>
+                                    </form>
+                                @endif
+                            @endrole
                         @endif
-                        @endrole
+                    @endif
+
+                    @if ($equipo->estado == 'pendiente_envio')
+                        @php
+                            $transferActivo = $equipo->transfers
+                                ->where('estado', 'aprobado')
+                                ->sortByDesc('fecha_traspaso')
+                                ->first();
+                        @endphp
+
+                        @if ($transferActivo)
+                            @role('Administrador|Tecnico')
+                                <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
+                                    onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition">
+                                        Confirmar envío
+                                    </button>
+                                </form>
+                            @endrole
+
+                            @role('Sede')
+                                @if ($transferActivo->from_sede_id == auth()->user()->sede_id)
+                                    <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
+                                        onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                            class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl transition">
+                                            Confirmar envío
+                                        </button>
+                                    </form>
+                                @endif
+                            @endrole
+                        @endif
                     @endif
                 @endif
 
                 @role('Administrador|Tecnico|Sede')
-                @if($equipo->estado !== 'baja')
-                    <a href="{{ route('transfers.create', $equipo) }}"
-                        class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-3 rounded-xl transition">
-                @role('Sede') Solicitar traspaso @else Traspasar @endrole
+                    @if (!in_array($equipo->estado, ['baja', 'pendiente_traspaso', 'pendiente_envio', 'en_transito']))
+                        <a href="{{ route('transfers.create', $equipo) }}"
+                            class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-3 rounded-xl transition">
+                            @role('Sede')
+                                Solicitar traspaso
+                            @else
+                                Traspasar
+                            @endrole
                         </a>
                     @endif
                 @endrole
@@ -109,39 +138,39 @@
         </div>
 
         @role('Administrador|Tecnico')
-        <div
-            class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm mb-8 transition-colors">
+            <div
+                class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm mb-8 transition-colors">
 
-            <div class="flex flex-wrap items-center justify-center gap-6">
+                <div class="flex flex-wrap items-center justify-center gap-6">
 
-                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3">
 
-                    <a href="{{ route('equipos.ficha.excel', $equipo) }}"
-                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
-                        Excel
-                    </a>
-
-                    <a href="{{ route('equipos.ficha.pdf', $equipo) }}"
-                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
-                        PDF
-                    </a>
-
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <div class="text-center">
-                        <a href="{{ route('equipos.qr', $equipo) }}"
-                            class="bg-white p-3 border border-slate-200 dark:border-slate-700 rounded-xl inline-flex items-center justify-center hover:scale-105 hover:shadow-lg transition"
-                            title="Descargar QR">
-
-                            {!! QrCode::format('svg')->size(90)->generate(route('equipos.show', $equipo)) !!}
-
+                        <a href="{{ route('equipos.ficha.excel', $equipo) }}"
+                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
+                            Excel
                         </a>
+
+                        <a href="{{ route('equipos.ficha.pdf', $equipo) }}"
+                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
+                            PDF
+                        </a>
+
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <div class="text-center">
+                            <a href="{{ route('equipos.qr', $equipo) }}"
+                                class="bg-white p-3 border border-slate-200 dark:border-slate-700 rounded-xl inline-flex items-center justify-center hover:scale-105 hover:shadow-lg transition"
+                                title="Descargar QR">
+
+                                {!! QrCode::format('svg')->size(90)->generate(route('equipos.show', $equipo)) !!}
+
+                            </a>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-        </div>
+            </div>
         @endrole
 
         <div
@@ -154,7 +183,7 @@
                         Foto del equipo
                     </th>
                     <td class="p-4 border-b border-slate-200 dark:border-slate-700">
-                        @if($equipo->foto)
+                        @if ($equipo->foto)
                             <img src="{{ asset('storage/' . $equipo->foto) }}" alt="Foto del equipo"
                                 class="w-48 rounded-xl border border-slate-300 dark:border-slate-700 shadow">
                         @else
@@ -219,7 +248,7 @@
                         Estado
                     </th>
                     <td class="p-4 border-b border-slate-200 dark:border-slate-700">
-                        @if($equipo->estado == 'en_uso')
+                        @if ($equipo->estado == 'en_uso')
                             En uso
                         @elseif($equipo->estado == 'en_almacen')
                             En almacén
@@ -311,46 +340,45 @@
         </div>
 
         @role('Administrador|Tecnico|Sede')
-        <div
-            class="mt-10 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 transition-colors">
+            <div
+                class="mt-10 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 transition-colors">
 
-            <h2 class="text-2xl font-bold mb-6 text-slate-900 dark:text-white">
-                Historial de traspasos
-            </h2>
+                <h2 class="text-2xl font-bold mb-6 text-slate-900 dark:text-white">
+                    Historial de traspasos
+                </h2>
 
-            @forelse($equipo->transfers->sortByDesc('fecha_traspaso') as $transfer)
+                @forelse($equipo->transfers->sortByDesc('fecha_traspaso') as $transfer)
+                    <div class="flex flex-col md:flex-row md:items-center gap-2 mb-3">
 
-                <div class="flex flex-col md:flex-row md:items-center gap-2 mb-3">
+                        <div class="font-semibold text-lg text-slate-900 dark:text-white">
+                            {{ $transfer->fromSede->nombre ?? 'Sin sede' }}
+                            →
+                            {{ $transfer->toSede->nombre ?? 'Sin sede' }}
+                        </div>
 
-                    <div class="font-semibold text-lg text-slate-900 dark:text-white">
-                        {{ $transfer->fromSede->nombre ?? 'Sin sede' }}
-                        →
-                        {{ $transfer->toSede->nombre ?? 'Sin sede' }}
+                        <div class="text-sm text-slate-500 dark:text-slate-300 md:ml-6">
+                            {{ \Carbon\Carbon::parse($transfer->fecha_traspaso)->format('d/m/Y H:i') }}
+                        </div>
+
+                        <span
+                            class="text-xs px-3 py-1 rounded-full font-semibold
+                                        {{ $transfer->estado === 'aprobado' ? 'bg-green-100 text-green-700' : '' }}
+                                        {{ $transfer->estado === 'pendiente' ? 'bg-yellow-100 text-yellow-700' : '' }}
+                                        {{ $transfer->estado === 'rechazado' ? 'bg-red-100 text-red-700' : '' }}
+                                        {{ $transfer->estado === 'completado' ? 'bg-blue-100 text-blue-700' : '' }}">
+                            {{ ucfirst($transfer->estado) }}
+                        </span>
+
                     </div>
 
-                    <div class="text-sm text-slate-500 dark:text-slate-300 md:ml-6">
-                        {{ \Carbon\Carbon::parse($transfer->fecha_traspaso)->format('d/m/Y H:i') }}
+                @empty
+
+                    <div class="text-slate-500 dark:text-slate-400">
+                        Este equipo todavía no tiene historial de traspasos.
                     </div>
+                @endforelse
 
-                    <span class="text-xs px-3 py-1 rounded-full font-semibold
-                            {{ $transfer->estado === 'aprobado' ? 'bg-green-100 text-green-700' : '' }}
-                            {{ $transfer->estado === 'pendiente' ? 'bg-yellow-100 text-yellow-700' : '' }}
-                            {{ $transfer->estado === 'rechazado' ? 'bg-red-100 text-red-700' : '' }}
-                            {{ $transfer->estado === 'completado' ? 'bg-blue-100 text-blue-700' : '' }}">
-                        {{ ucfirst($transfer->estado) }}
-                    </span>
-
-                </div>
-
-            @empty
-
-                <div class="text-slate-500 dark:text-slate-400">
-                    Este equipo todavía no tiene historial de traspasos.
-                </div>
-
-            @endforelse
-
-        </div>
+            </div>
         @endrole
 
     </div>

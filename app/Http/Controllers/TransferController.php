@@ -82,9 +82,9 @@ class TransferController extends Controller
         } else {
 
             $equipo->update([
-                'sede_id' => $toSedeId,
+                'sede_id' => auth()->user()->sede_id,
                 'empleado_id' => null,
-                'estado' => 'en_transito',
+                'estado' => 'pendiente_envio',
             ]);
 
         }
@@ -111,10 +111,11 @@ class TransferController extends Controller
         ]);
 
         $equipo->update([
+            'sede_id' => $transfer->to_sede_id,
             'estado' => 'pendiente_envio',
         ]);
 
-        return back()->with('success', 'Traspaso aprobado correctamente.');
+        return back()->with('success', 'Traspaso aprobado. El equipo aparece ahora como pendiente de envío.');
     }
 
     public function confirmarEnvio(Transfer $transfer)
@@ -129,6 +130,10 @@ class TransferController extends Controller
             return back()->with('error', 'Este equipo no está pendiente de envío.');
         }
 
+        if (auth()->user()->hasRole('Tecnico') && $transfer->from_sede_id !== 11) {
+            abort(403);
+        }
+
         if (
             auth()->user()->hasRole('Sede')
             && $transfer->from_sede_id !== auth()->user()->sede_id
@@ -137,6 +142,7 @@ class TransferController extends Controller
         }
 
         $equipo->update([
+            'sede_id' => $transfer->to_sede_id,
             'estado' => 'en_transito',
         ]);
 
@@ -151,18 +157,58 @@ class TransferController extends Controller
 
         $transfer->update(['estado' => 'rechazado']);
 
-        $transfer->equipo->update(['estado' => 'en_uso']);
+        $transfer->equipo->update([
+            'sede_id' => $transfer->from_sede_id,
+            'estado' => 'en_uso',
+        ]);
 
         return back()->with('success', 'Traspaso rechazado.');
     }
 
     public function pendientes()
     {
-        $transfers = Transfer::with(['equipo', 'fromUser', 'toUser', 'fromSede', 'toSede'])
-            ->where('estado', 'pendiente')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $esSede = auth()->user()->hasRole('Sede');
+        $sedeId = auth()->user()->sede_id;
 
-        return view('transfers.pendientes', compact('transfers'));
+        $pendientesQuery = Transfer::with(['equipo', 'fromUser', 'toUser', 'fromSede', 'toSede'])
+            ->where('estado', 'pendiente');
+
+        if ($esSede) {
+            $pendientesQuery->where('from_sede_id', $sedeId);
+        }
+
+        $pendientes = $pendientesQuery->orderBy('created_at', 'desc')->get();
+
+        $pendientesEnvioQuery = Transfer::with(['equipo', 'fromSede', 'toSede'])
+            ->where('estado', 'aprobado')
+            ->whereHas('equipo', function ($q) {
+                $q->where('estado', 'pendiente_envio');
+            });
+
+        if ($esSede) {
+            $pendientesEnvioQuery->where(function ($q) use ($sedeId) {
+                $q->where('from_sede_id', $sedeId)
+                    ->orWhere('to_sede_id', $sedeId);
+            });
+        }
+
+        $pendientesEnvio = $pendientesEnvioQuery->orderBy('created_at', 'desc')->get();
+
+        $enTransitoQuery = Transfer::with(['equipo', 'fromSede', 'toSede'])
+            ->where('estado', 'aprobado')
+            ->whereHas('equipo', function ($q) {
+                $q->where('estado', 'en_transito');
+            });
+
+        if ($esSede) {
+            $enTransitoQuery->where(function ($q) use ($sedeId) {
+                $q->where('from_sede_id', $sedeId)
+                    ->orWhere('to_sede_id', $sedeId);
+            });
+        }
+
+        $enTransito = $enTransitoQuery->orderBy('created_at', 'desc')->get();
+
+        return view('transfers.pendientes', compact('pendientes', 'pendientesEnvio', 'enTransito', 'esSede'));
     }
 }

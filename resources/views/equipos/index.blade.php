@@ -10,7 +10,7 @@
             </div>
 
             <div class="flex items-center gap-4">
-                @if(session('success'))
+                @if (session('success'))
                     <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mt-6">
                         {{ session('success') }}
                     </div>
@@ -22,9 +22,9 @@
                 </a>
 
                 @role('Administrador|Tecnico')
-                <a href="{{ route('equipos.create') }}"
-                    class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nuevo equipo
-                </a>
+                    <a href="{{ route('equipos.create') }}"
+                        class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-3 rounded-xl transition">Nuevo equipo
+                    </a>
                 @endrole
             </div>
 
@@ -38,7 +38,8 @@
                     <div>
                         <label
                             class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Buscar</label>
-                        <input type="text" name="buscar" value="{{ $buscar }}" placeholder="Etiqueta, marca..."
+                        <input type="text" name="buscar" value="{{ $buscar }}"
+                            placeholder="Etiqueta, marca..."
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
 
@@ -47,57 +48,62 @@
                             class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Estado</label>
                         <select name="estado"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="">Todos los
+                            <option class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="">
+                                Todos los
                                 estados</option>
                             <option value="en_uso" @selected($estado == 'en_uso')>En uso</option>
                             <option value="en_almacen" @selected($estado == 'en_almacen')>En almacén</option>
                             <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
                             <option value="baja" @selected($estado == 'baja')>Baja</option>
                             <option value="en_transito" @selected($estado == 'en_transito')>En tránsito</option>
+                            <option value="pendiente_traspaso" @selected($estado == 'pendiente_traspaso')>Pendiente
+                                traspaso</option>
+                            <option value="pendiente_envio" @selected($estado == 'pendiente_envio')>Pendiente envío
+                            </option>
                         </select>
                     </div>
 
-                    @role('Administrador|Tecnico')
-                    <div>
-                        <label
-                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Sede</label>
-                        <select name="sede_id"
-                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option value="">Todas las sedes</option>
-                            @foreach($sedes as $sede)
-                                <option value="{{ $sede->id }}" @selected($sedeId == $sede->id)>
-                                    {{ $sede->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    @role('Administrador')
+                        <div>
+                            <label
+                                class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Sede</label>
+                            <select name="sede_id"
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Todas las sedes</option>
+                                @foreach ($sedes as $sede)
+                                    <option value="{{ $sede->id }}" @selected($sedeId == $sede->id)>
+                                        {{ $sede->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <div>
-                        <label
-                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Ubicación</label>
-                        <select name="ubicacion"
-                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option value="">Todas las ubicaciones</option>
-                            @foreach($ubicaciones as $ubi)
-                                <option value="{{ $ubi->nombre }}" @selected($ubicacion == $ubi->nombre)>
-                                    {{ $ubi->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                        <div>
+                            <label
+                                class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Ubicación</label>
+                            <select name="ubicacion"
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Todas las ubicaciones</option>
+                                @foreach ($ubicaciones as $ubi)
+                                    <option value="{{ $ubi->nombre }}" @selected($ubicacion == $ubi->nombre)>
+                                        {{ $ubi->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <div>
-                        <label
-                            class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Departamento</label>
-                        <select name="departamento"
-                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option value="">Todos los departamentos</option>
-                            @foreach($departamentos as $dep)
-                                <option value="{{ $dep->nombre }}" @selected($departamento == $dep->nombre)>{{ $dep->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                        <div>
+                            <label
+                                class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Departamento</label>
+                            <select name="departamento"
+                                class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Todos los departamentos</option>
+                                @foreach ($departamentos as $dep)
+                                    <option value="{{ $dep->nombre }}" @selected($departamento == $dep->nombre)>{{ $dep->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     @endrole
 
                     <button type="submit"
@@ -112,20 +118,18 @@
             <section class="flex-1 min-w-0">
 
                 @role('Administrador|Tecnico')
+                    <div class="flex gap-4 mb-8">
 
-                <div class="flex gap-4 mb-8">
+                        <a href="{{ route('informes.equipos.excel', request()->query()) }}"
+                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Exportar
+                            Excel
+                        </a>
 
-                    <a href="{{ route('informes.equipos.excel', request()->query()) }}"
-                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">Exportar
-                        Excel
-                    </a>
+                        <a href="{{ route('informes.equipos.pdf', request()->query()) }}"
+                            class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition">Exportar PDF
+                        </a>
 
-                    <a href="{{ route('informes.equipos.pdf', request()->query()) }}"
-                        class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition">Exportar PDF
-                    </a>
-
-                </div>
-
+                    </div>
                 @endrole
 
                 <div
@@ -152,48 +156,42 @@
 
                                 <tr
                                     class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition {{ request('destacado') == $equipo->id ? 'bg-green-100 dark:bg-green-900/40 ring-2 ring-green-400' : '' }}">
-                                    <td class="p-4 font-semibold text-slate-900 dark:text-white">{{ $equipo->etiqueta }}
+                                    <td class="p-4 font-semibold text-slate-900 dark:text-white">
+                                        {{ $equipo->etiqueta }}
                                     </td>
-                                    <td class="p-4">{{ $equipo->categoria}}</td>
+                                    <td class="p-4">{{ $equipo->categoria }}</td>
                                     <td class="p-4">{{ $equipo->marca }}</td>
                                     <td class="p-4 w-[120px]">
 
-                                        @if($equipo->estado == 'en_uso')
-
+                                        @if ($equipo->estado == 'en_uso')
                                             <span
                                                 class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
                                                 uso</span>
-
                                         @elseif($equipo->estado == 'en_almacen')
-
                                             <span
                                                 class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
                                                 almacén</span>
-
                                         @elseif($equipo->estado == 'en_reparacion')
-
                                             <span
                                                 class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
                                                 reparación</span>
-
                                         @elseif($equipo->estado == 'en_transito')
-
                                             <span
                                                 class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
                                                 tránsito</span>
-
                                         @elseif($equipo->estado == 'pendiente_traspaso')
-
                                             <span
                                                 class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
                                                 Pendiente traspaso
                                             </span>
-
+                                        @elseif($equipo->estado == 'pendiente_envio')
+                                            <span
+                                                class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
+                                                Pendiente envío
+                                            </span>
                                         @elseif($equipo->estado == 'baja')
-
                                             <span
                                                 class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Baja</span>
-
                                         @endif
 
                                     </td>
@@ -209,73 +207,138 @@
                                             </a>
 
                                             @role('Administrador|Tecnico')
-                                            <a href="{{ route('equipos.edit', $equipo) }}"
-                                                class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
-                                                Editar
-                                            </a>
+                                                <a href="{{ route('equipos.edit', $equipo) }}"
+                                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                    Editar
+                                                </a>
 
-                                            <a href="{{ route('transfers.create', $equipo) }}"
-                                                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                Traspasar
-                                            </a>
+                                                @if (!in_array($equipo->estado, ['pendiente_traspaso', 'pendiente_envio', 'en_transito', 'baja']))
+                                                    <a href="{{ route('transfers.create', $equipo) }}"
+                                                        class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Traspasar
+                                                    </a>
+                                                @endif
 
-                                            @if($equipo->estado == 'en_transito')
+                                                @if ($equipo->estado === 'pendiente_envio')
+                                                    @php
+                                                        $tPendEnvio = $equipo->transfers
+                                                            ->where('estado', 'aprobado')
+                                                            ->sortByDesc('fecha_traspaso')
+                                                            ->first();
+                                                    @endphp
+                                                    @if ($tPendEnvio)
+                                                        <form action="{{ route('transfers.confirmarEnvio', $tPendEnvio) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('¿Confirmas que has enviado el equipo?');">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit"
+                                                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                                Confirmar envío
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                @endif
 
-                                                <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
-                                                    onsubmit="return confirm('¿Confirmas que este equipo ha llegado correctamente?');">
+                                                @if ($equipo->estado === 'en_transito')
+                                                    @php
+                                                        $tActivo = $equipo->transfers
+                                                            ->where('estado', 'aprobado')
+                                                            ->where('to_sede_id', 11)
+                                                            ->sortByDesc('fecha_traspaso')
+                                                            ->first();
+                                                    @endphp
+                                                    @if ($tActivo)
+                                                        <form action="{{ route('equipos.confirmarLlegada', $equipo) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('¿Confirmas que este equipo ha llegado a tu sede?');">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit"
+                                                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                                Confirmar llegada
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                @endif
 
-                                                    @csrf
-                                                    @method('PATCH')
 
-                                                    <button type="submit"
-                                                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                        Confirmar llegada
-                                                    </button>
+                                                @if ($equipo->estado != 'baja')
+                                                    <form action="{{ route('equipos.destroy', $equipo) }}" method="POST"
+                                                        onsubmit="return confirm('¿Seguro que quieres dar de baja este equipo?');">
 
-                                                </form>
+                                                        @csrf
+                                                        @method('DELETE')
 
-                                            @endif
+                                                        <button type="submit"
+                                                            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                            Dar de baja
+                                                        </button>
 
-                                            @if($equipo->estado != 'baja')
+                                                    </form>
+                                                @else
+                                                    <form action="{{ route('equipos.restore', $equipo) }}" method="POST"
+                                                        onsubmit="return confirm('Seguro que quieres dar de alta este equipo?');">
 
-                                                <form action="{{ route('equipos.destroy', $equipo) }}" method="POST"
-                                                    onsubmit="return confirm('¿Seguro que quieres dar de baja este equipo?');">
+                                                        @csrf
+                                                        @method('PATCH')
 
-                                                    @csrf
-                                                    @method('DELETE')
+                                                        <button type="submit"
+                                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                            Dar de alta
+                                                        </button>
 
-                                                    <button type="submit"
-                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                        Dar de baja
-                                                    </button>
-
-                                                </form>
-
-                                            @else
-
-                                                <form action="{{ route('equipos.restore', $equipo) }}" method="POST"
-                                                    onsubmit="return confirm('Seguro que quieres dar de alta este equipo?');">
-
-                                                    @csrf
-                                                    @method('PATCH')
-
-                                                    <button type="submit"
-                                                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                        Dar de alta
-                                                    </button>
-
-                                                </form>
-
-                                            @endif
+                                                    </form>
+                                                @endif
                                             @endrole
 
                                             @role('Sede')
-                                            @if($equipo->estado !== 'baja')
-                                                <a href="{{ route('transfers.create', $equipo) }}"
-                                                    class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                    Solicitar traspaso
-                                                </a>
-                                            @endif
+                                                @if ($equipo->estado === 'pendiente_envio')
+                                                    @php
+                                                        $tActivo = $equipo->transfers
+                                                            ->where('estado', 'aprobado')
+                                                            ->where('from_sede_id', auth()->user()->sede_id)
+                                                            ->sortByDesc('fecha_traspaso')
+                                                            ->first();
+                                                    @endphp
+                                                    @if ($tActivo)
+                                                        <form action="{{ route('transfers.confirmarEnvio', $tActivo) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('¿Confirmas que has enviado físicamente el equipo?');">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit"
+                                                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                                Confirmar envío
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                @elseif($equipo->estado === 'en_transito')
+                                                    @php
+                                                        $tActivo = $equipo->transfers
+                                                            ->where('estado', 'aprobado')
+                                                            ->where('to_sede_id', auth()->user()->sede_id)
+                                                            ->sortByDesc('fecha_traspaso')
+                                                            ->first();
+                                                    @endphp
+                                                    @if ($tActivo)
+                                                        <form action="{{ route('equipos.confirmarLlegada', $equipo) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('¿Confirmas que el equipo ha llegado a tu sede?');">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit"
+                                                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                                Confirmar llegada
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                @elseif($equipo->estado !== 'baja' && $equipo->estado !== 'pendiente_traspaso')
+                                                    <a href="{{ route('transfers.create', $equipo) }}"
+                                                        class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        Solicitar traspaso
+                                                    </a>
+                                                @endif
                                             @endrole
                                         </div>
                                     </td>
@@ -285,7 +348,8 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="6" class="p-8 text-center text-slate-500 dark:text-slate-400">No hay
+                                    <td colspan="6" class="p-8 text-center text-slate-500 dark:text-slate-400">No
+                                        hay
                                         equipos registrados.</td>
                                 </tr>
 

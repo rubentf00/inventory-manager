@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Categoria;
 use App\Models\Sede;
 use App\Models\Departamento;
+use App\Models\Transfer;
 
 class DashboardController extends Controller
 {
@@ -67,13 +68,39 @@ class DashboardController extends Controller
             }
         }
 
+        $contadorTraspasos = 0;
+
+        if (auth()->check()) {
+            $user = auth()->user();
+            $sedeId = $user->sede_id;
+
+            if ($user->hasRole('Sede')) {
+                $contadorTraspasos = Transfer::where('estado', 'pendiente')
+                    ->where('from_sede_id', $sedeId)
+                    ->count()
+                    + Transfer::where('estado', 'aprobado')
+                        ->where(function ($q) use ($sedeId) {
+                            $q->where('from_sede_id', $sedeId)
+                                ->orWhere('to_sede_id', $sedeId);
+                        })
+                        ->whereHas('equipo', fn($q) => $q->whereIn('estado', ['pendiente_envio', 'en_transito']))
+                        ->count();
+            } elseif ($user->hasRole('Tecnico') || $user->hasRole('Administrador')) {
+                $contadorTraspasos = Transfer::where('estado', 'pendiente')->count()
+                    + Transfer::where('estado', 'aprobado')
+                        ->whereHas('equipo', fn($q) => $q->whereIn('estado', ['pendiente_envio', 'en_transito']))
+                        ->count();
+            }
+        }
+
         return view('dashboard', compact(
             'buscar',
             'equipos',
             'usuarios',
             'categorias',
             'sedes',
-            'departamentos'
+            'departamentos',
+            'contadorTraspasos'
         ));
     }
 }

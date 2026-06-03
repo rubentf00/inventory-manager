@@ -9,7 +9,7 @@
             <form method="GET" action="{{ route('dashboard') }}" class="flex-1 max-w-md md:max-w-2xl">
                 <div class="flex gap-3">
                     <input type="text" name="buscar" value="{{ $buscar }}"
-                        placeholder="Buscar equipos, usuarios, categorías, ubicaciones..."
+                        placeholder="@if(auth()->user()->hasRole('Administrador')) Buscar equipos, usuarios, categorías, ubicaciones... @else Buscar equipos... @endif"
                         class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 rounded-xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                     <button type="submit"

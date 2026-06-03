@@ -56,7 +56,19 @@
     </a>
 
     <a href="{{ route('transfers.pendientes') }}"
-        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+        class="relative group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+
+        @if ($contadorTraspasos > 0)
+            <div
+                class="absolute top-4 right-4 inline-flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
+                <span class="relative flex h-2 w-2">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                </span>
+                {{ $contadorTraspasos }}
+            </div>
+        @endif
 
         <div class="w-14 h-14 mb-5">
             <x-heroicon-o-arrows-right-left class="w-full h-full text-purple-600" />
@@ -67,7 +79,7 @@
         </h2>
 
         <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Revisar y aprobar solicitudes de traspaso de las sedes.
+            Aprobar solicitudes de las sedes y confirmar llegada de equipos en tránsito.
         </p>
 
         <div class="mt-6 text-sm font-semibold text-purple-600">

@@ -24,11 +24,10 @@
                         Dashboard
                     </x-nav-link>
 
-                    @role('Administrador|Tecnico')
-                    <x-nav-link :href="route('transfers.pendientes')"
-                        :active="request()->routeIs('transfers.pendientes')">
-                        Traspasos pendientes
-                    </x-nav-link>
+                    @role('Administrador|Tecnico|Sede')
+                        <x-nav-link :href="route('transfers.pendientes')" :active="request()->routeIs('transfers.pendientes')">
+                            Traspasos
+                        </x-nav-link>
                     @endrole
 
                 </div>
@@ -42,7 +41,8 @@
                 <button type="button" x-data="{
                     dark: document.documentElement.classList.contains('dark'),
                     ready: false
-                }" x-init="$nextTick(() => ready = true)" x-on:click="
+                }" x-init="$nextTick(() => ready = true)"
+                    x-on:click="
                     dark = !dark;
                     if (dark) {
                         document.documentElement.classList.add('dark');
@@ -51,10 +51,11 @@
                         document.documentElement.classList.remove('dark');
                         localStorage.theme = 'light';
                     }
-                " x-bind:class="[
-                    dark ? 'bg-[#07384a] border-[#0b4b60]' : 'bg-[#fff0b8] border-[#ffe08a]',
-                    ready ? 'transition-all duration-500 ease-in-out' : ''
-                ]"
+                "
+                    x-bind:class="[
+                        dark ? 'bg-[#07384a] border-[#0b4b60]' : 'bg-[#fff0b8] border-[#ffe08a]',
+                        ready ? 'transition-all duration-500 ease-in-out' : ''
+                    ]"
                     class="relative flex items-center w-[92px] h-[46px] rounded-full border shadow-inner p-[5px] overflow-hidden">
 
                     <template x-if="dark">
@@ -68,7 +69,8 @@
                     <div x-bind:class="[
                         dark ? 'translate-x-[46px] bg-sky-400' : 'translate-x-0 bg-yellow-400',
                         ready ? 'transition-all duration-500 ease-in-out' : ''
-                    ]" class="relative z-20 w-9 h-9 rounded-full shadow-lg flex items-center justify-center transform">
+                    ]"
+                        class="relative z-20 w-9 h-9 rounded-full shadow-lg flex items-center justify-center transform">
 
                         <template x-if="!dark">
                             <x-heroicon-o-sun class="w-5 h-5 text-white" />
@@ -92,18 +94,14 @@
 
                             <div class="flex items-center gap-3">
 
-                                @if(Auth::user()->foto)
-
+                                @if (Auth::user()->foto)
                                     <img src="{{ asset('storage/' . Auth::user()->foto) }}"
                                         class="w-9 h-9 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700">
-
                                 @else
-
                                     <div
                                         class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold">
                                         {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                     </div>
-
                                 @endif
 
                                 <span>{{ Auth::user()->name }}</span>
@@ -138,7 +136,8 @@
 
                             @csrf
 
-                            <x-dropdown-link :href="route('logout')" onclick="event.preventDefault();
+                            <x-dropdown-link :href="route('logout')"
+                                onclick="event.preventDefault();
                                 this.closest('form').submit();">
 
                                 Cerrar sesión
@@ -161,11 +160,11 @@
 
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
 
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex"
+                        <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
                             stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 6h16M4 12h16M4 18h16" />
 
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round"
+                        <path :class="{ 'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round"
                             stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 
                     </svg>
@@ -179,15 +178,14 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
 
         <div class="pt-2 pb-3 space-y-1">
 
-            @role('Administrador|Tecnico')
-            <x-responsive-nav-link :href="route('transfers.pendientes')"
-                :active="request()->routeIs('transfers.pendientes')">
-                Traspasos pendientes
-            </x-responsive-nav-link>
+            @role('Administrador|Tecnico|Sede')
+                <x-responsive-nav-link :href="route('transfers.pendientes')" :active="request()->routeIs('transfers.pendientes')">
+                    Traspasos
+                </x-responsive-nav-link>
             @endrole
 
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -224,7 +222,8 @@
 
                     @csrf
 
-                    <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault();
+                    <x-responsive-nav-link :href="route('logout')"
+                        onclick="event.preventDefault();
                         this.closest('form').submit();">
 
                         Cerrar sesión
