@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\EquipoAsignado;
 use App\Mail\EquipoRecibido;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 class EquipoController extends Controller
 {
@@ -185,9 +187,20 @@ class EquipoController extends Controller
 
     private function autorizarEquipo(Equipo $equipo): void
     {
-        if (
-            auth()->user()->hasRole('Tecnico') && $equipo->sede_id != auth()->user()->sede_id
-        ) {
+        if (!auth()->user()->hasRole('Tecnico')) {
+            return;
+        }
+
+        $userSedeId = auth()->user()->sede_id;
+
+        $equipoEnSuSede = (int) $equipo->sede_id === (int) $userSedeId;
+
+        $transferHaciaSuSede = $equipo->transfers()
+            ->where('estado', 'aprobado')
+            ->where('to_sede_id', $userSedeId)
+            ->exists();
+
+        if (!$equipoEnSuSede && !$transferHaciaSuSede) {
             abort(403);
         }
     }
@@ -220,15 +233,18 @@ class EquipoController extends Controller
             auth()->user()->hasRole('Tecnico')
             && $equipo->estado === 'en_transito'
         ) {
-            $transferActivo = $equipo->transfers
+            $transferActivo = $equipo->transfers()
                 ->where('estado', 'aprobado')
-                ->sortByDesc('fecha_traspaso')
+                ->latest('fecha_traspaso')
                 ->first();
 
-            if ($transferActivo->to_sede_id !== config('inventario.sede_tecnica_id')) {
+            if (
+                $transferActivo &&
+                (int) $transferActivo->to_sede_id !== (int) auth()->user()->sede_id
+            ) {
                 return redirect()
                     ->route('transfers.pendientes')
-                    ->with('info', 'Este equipo está en tránsito hacia una sede. Puedes seguirlo desde aquí.');
+                    ->with('info', 'Este equipo está en tránsito hacia otra sede. Puedes seguirlo desde aquí.');
             }
         }
 
@@ -371,7 +387,7 @@ class EquipoController extends Controller
 
     }
 
-    public function confirmarLlegada(Equipo $equipo)
+    public function confirmarLlegada(Request $request, Equipo $equipo)
     {
         if ($equipo->estado !== 'en_transito') {
             return back()->with('error', 'Este equipo no está en tránsito.');
@@ -404,7 +420,23 @@ class EquipoController extends Controller
             }
         }
 
-        $transfer->update(['estado' => 'completado']);
+        $qrEsperado = route('equipos.show', $equipo);
+        $qrEscaneado = $request->input('qr_escaneado');
+
+        if (!$qrEscaneado) {
+            return back()->with('error', 'No se recibió ningún código QR escaneado.');
+        }
+
+        $normalizar = fn($url) => rtrim(preg_replace('/^http:/', 'https:', $url), '/');
+
+        if ($normalizar($qrEscaneado) !== $normalizar($qrEsperado)) {
+            return back()->with('error', 'El QR escaneado no coincide con el equipo esperado.');
+        }
+
+        $transfer->update([
+            'estado' => 'completado',
+            'qr_token_used' => true,
+        ]);
 
         $equipo->update([
             'sede_id' => $transfer->to_sede_id,
@@ -424,6 +456,85 @@ class EquipoController extends Controller
         return redirect()
             ->route('equipos.show', $equipo)
             ->with('success', 'Llegada confirmada correctamente.');
+    }
+
+    public function generarTokenQr(Equipo $equipo)
+    {
+        if ($equipo->estado !== 'en_transito') {
+            return response()->json(['error' => 'El equipo no está en tránsito.'], 422);
+        }
+
+        $transfer = $equipo->transfers()
+            ->where('estado', 'aprobado')
+            ->latest()
+            ->first();
+
+        if (!$transfer) {
+            return response()->json(['error' => 'No se encontró un traspaso aprobado.'], 422);
+        }
+
+        $usuario = auth()->user();
+
+        $puedeGenerarToken =
+            $usuario->hasRole('Administrador') ||
+            (
+                $usuario->hasRole('Tecnico') &&
+                (int) $transfer->to_sede_id === (int) $usuario->sede_id
+            ) ||
+            (
+                $usuario->hasRole('Sede') &&
+                (int) $transfer->to_sede_id === (int) $usuario->sede_id
+            );
+
+        if (!$puedeGenerarToken) {
+            abort(403);
+        }
+
+        $token = Str::random(64);
+
+        $transfer->update([
+            'qr_token' => $token,
+            'qr_token_expires_at' => now()->addMinutes(10),
+            'qr_token_used' => false,
+        ]);
+
+        $url = route('equipos.confirmarLlegada.movil', ['token' => $token]);
+
+        $qrTemporal = QrCode::format('svg')
+            ->size(180)
+            ->generate($url);
+
+        return response()->json([
+            'url' => $url,
+            'qr' => (string) $qrTemporal,
+        ]);
+    }
+
+    public function confirmarLlegadaMovil(Request $request, string $token)
+    {
+        $transfer = Transfer::where('qr_token', $token)
+            ->where('estado', 'aprobado')
+            ->first();
+
+        if (!$transfer) {
+            return view('equipos.qr-error', ['mensaje' => 'El enlace no es válido o ya fue utilizado.']);
+        }
+
+        if ($transfer->qr_token_used) {
+            return view('equipos.qr-error', ['mensaje' => 'Este enlace ya fue utilizado.']);
+        }
+
+        if (now()->isAfter($transfer->qr_token_expires_at)) {
+            return view('equipos.qr-error', ['mensaje' => 'Este enlace ha caducado. Genera uno nuevo desde el PC.']);
+        }
+
+        if (!auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        $equipo = $transfer->equipo;
+
+        return view('equipos.confirmar-llegada-movil', compact('equipo', 'transfer', 'token'));
     }
 
     public function exportarFichaPdf(Equipo $equipo)
@@ -450,19 +561,60 @@ class EquipoController extends Controller
         );
     }
 
-    public function descargarQr(Equipo $equipo)
+    public function descargarQr(Request $request, Equipo $equipo)
     {
         $this->autorizarEquipo($equipo);
 
-        $qr = QrCode::format('svg')
-            ->size(400)
-            ->generate(route('equipos.show', $equipo));
+        $transferActivo = $equipo->transfers()
+            ->where('estado', 'aprobado')
+            ->latest('fecha_traspaso')
+            ->first();
+
+        if (
+            $transferActivo &&
+            in_array($equipo->estado, ['pendiente_envio', 'en_transito']) &&
+            !auth()->user()->hasRole('Administrador') &&
+            (int) $transferActivo->to_sede_id === (int) auth()->user()->sede_id
+        ) {
+            return redirect()
+                ->route('equipos.show', $equipo)
+                ->with('error', 'No puedes descargar el identificativo QR de un equipo que todavía no has recibido físicamente.');
+        }
+
+        $formato = in_array($request->input('formato'), ['svg', 'png', 'jpg'])
+            ? $request->input('formato')
+            : 'svg';
+
+        $url = route('equipos.show', $equipo);
+        $nombre = 'qr-equipo-' . $equipo->etiqueta;
+
+        if ($formato === 'svg') {
+            $qr = QrCode::format('svg')->size(400)->generate($url);
+            return response($qr)
+                ->header('Content-Type', 'image/svg+xml')
+                ->header('Content-Disposition', 'attachment; filename="' . $nombre . '.svg"');
+        }
+
+        $qr = QrCode::format('png')->size(400)->generate($url);
+
+        if ($formato === 'jpg') {
+            $src = imagecreatefromstring($qr);
+            $jpg = imagecreatetruecolor(imagesx($src), imagesy($src));
+            imagefill($jpg, 0, 0, imagecolorallocate($jpg, 255, 255, 255));
+            imagecopy($jpg, $src, 0, 0, 0, 0, imagesx($src), imagesy($src));
+            ob_start();
+            imagejpeg($jpg, null, 95);
+            $data = ob_get_clean();
+            imagedestroy($src);
+            imagedestroy($jpg);
+
+            return response($data)
+                ->header('Content-Type', 'image/jpeg')
+                ->header('Content-Disposition', 'attachment; filename="' . $nombre . '.jpg"');
+        }
 
         return response($qr)
-            ->header('Content-Type', 'image/svg')
-            ->header(
-                'Content-Disposition',
-                'attachment; filename="qr-equipo-' . $equipo->etiqueta . '.svg"'
-            );
+            ->header('Content-Type', 'image/png')
+            ->header('Content-Disposition', 'attachment; filename="' . $nombre . '.png"');
     }
 }

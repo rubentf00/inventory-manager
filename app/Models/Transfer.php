@@ -21,6 +21,14 @@ class Transfer extends Model
         'motivo',
         'fecha_traspaso',
         'estado',
+        'qr_token',
+        'qr_token_expires_at',
+        'qr_token_used',
+    ];
+
+    protected $casts = [
+        'qr_token_expires_at' => 'datetime',
+        'qr_token_used' => 'boolean',
     ];
 
     public function equipo()

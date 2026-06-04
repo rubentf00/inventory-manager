@@ -21,7 +21,7 @@
                 </div>
             </div>
 
-            @if(session('success'))
+            @if (session('success'))
                 <div
                     class="bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-300 px-5 py-4 rounded-xl mb-6">
                     {{ session('success') }}
@@ -40,7 +40,8 @@
                                 Buscar
                             </label>
 
-                            <input type="text" name="buscar" value="{{ $buscar }}" placeholder="Nombre, dirección..."
+                            <input type="text" name="buscar" value="{{ $buscar }}"
+                                placeholder="Nombre, dirección..."
                                 class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white placeholder-slate-400 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                         </div>
 
@@ -58,15 +59,15 @@
 
                 <section class="flex-1 min-w-0">
                     <div
-                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-x-auto border border-slate-200 dark:border-slate-700">
+                        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700">
 
-                        <table class="w-full min-w-[900px] text-slate-700 dark:text-slate-300">
+                        <table class="w-full text-sm text-slate-700 dark:text-slate-300">
                             <thead class="bg-slate-100 dark:bg-slate-700">
                                 <tr>
-                                    <th class="p-4 text-left text-slate-900 dark:text-white">Nombre</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white w-[160px]">Nombre</th>
                                     <th class="p-4 text-left text-slate-900 dark:text-white">Dirección</th>
-                                    <th class="p-4 text-left text-slate-900 dark:text-white">Teléfono</th>
-                                    <th class="p-4 text-left text-slate-900 dark:text-white min-w-[260px]">Acciones</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white w-[120px]">Teléfono</th>
+                                    <th class="p-4 text-left text-slate-900 dark:text-white w-[160px]">Acciones</th>
                                 </tr>
                             </thead>
 
@@ -87,14 +88,14 @@
                                         </td>
 
                                         <td class="p-4 text-slate-700 dark:text-slate-200">
-                                            <div class="flex gap-2 flex-nowrap whitespace-nowrap">
+                                            <div class="flex gap-1.5 flex-nowrap">
                                                 <a href="{{ route('sedes.show', $sede) }}"
-                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-sm whitespace-nowrap">
                                                     Ver
                                                 </a>
 
                                                 <a href="{{ route('sedes.edit', $sede) }}"
-                                                    class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                    class="bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-xl text-sm whitespace-nowrap">
                                                     Editar
                                                 </a>
 
@@ -104,7 +105,7 @@
                                                     @method('DELETE')
 
                                                     <button type="submit"
-                                                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                        class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-sm whitespace-nowrap">
                                                         Eliminar
                                                     </button>
                                                 </form>

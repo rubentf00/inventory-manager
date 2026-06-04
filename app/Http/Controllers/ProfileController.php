@@ -32,7 +32,6 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
-    // ── NUEVO ──────────────────────────────────────────────
     public function updateFoto(Request $request): RedirectResponse
     {
         $request->validate([
@@ -41,7 +40,6 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        // Borra la foto anterior si existe
         if ($user->foto) {
             Storage::disk('public')->delete($user->foto);
         }
@@ -52,7 +50,6 @@ class ProfileController extends Controller
 
         return Redirect::route('profile.edit')->with('status', 'foto-updated');
     }
-    // ───────────────────────────────────────────────────────
 
     public function destroy(Request $request): RedirectResponse
     {

@@ -20,21 +20,39 @@
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
 
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        Dashboard
+                    <x-nav-link :href="route('equipos.index')" :active="request()->routeIs('equipos.*')">
+                        Equipos
                     </x-nav-link>
+
+                    @role('Administrador')
+                        <x-nav-link :href="route('usuarios.index')" :active="request()->routeIs('usuarios.*')">
+                            Usuarios
+                        </x-nav-link>
+
+                        <x-nav-link :href="route('categorias.index')" :active="request()->routeIs('categorias.*')">
+                            Categorías
+                        </x-nav-link>
+
+                        <x-nav-link :href="route('sedes.index')" :active="request()->routeIs('sedes.*')">
+                            Ubicaciones
+                        </x-nav-link>
+
+                        <x-nav-link :href="route('departamentos.index')" :active="request()->routeIs('departamentos.*')">
+                            Departamentos
+                        </x-nav-link>
+                    @endrole
 
                     @role('Administrador|Tecnico|Sede')
                         <x-nav-link :href="route('transfers.pendientes')" :active="request()->routeIs('transfers.pendientes')">
                             Traspasos
                         </x-nav-link>
-                    @endrole
 
-                    @role('Administrador|Tecnico|Sede')
                         <x-nav-link :href="route('transfers.historial.general')" :active="request()->routeIs('transfers.historial.general')">
                             Historial
                         </x-nav-link>
                     @endrole
+
+
 
                 </div>
 

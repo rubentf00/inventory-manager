@@ -42,44 +42,24 @@
                     @endphp
 
                     @if ($transferActivo)
-                        @if ($transferActivo->to_sede_id == config('inventario.sede_tecnica_id'))
-                            @role('Administrador|Tecnico')
-                                <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
-                                    onsubmit="return confirm('¿Confirmas que este equipo ha llegado?');">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit"
-                                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
-                                        Confirmar llegada
-                                    </button>
-                                </form>
-                            @endrole
-                        @else
-                            @role('Administrador')
-                                <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
-                                    onsubmit="return confirm('¿Confirmas que este equipo ha llegado?');">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit"
-                                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
-                                        Confirmar llegada
-                                    </button>
-                                </form>
-                            @endrole
+                        @php
+                            $puedeConfirmar = false;
 
-                            @role('Sede')
-                                @if ($transferActivo->to_sede_id == auth()->user()->sede_id)
-                                    <form action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
-                                        onsubmit="return confirm('¿Confirmas que este equipo ha llegado a tu sede?');">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit"
-                                            class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
-                                            Confirmar llegada
-                                        </button>
-                                    </form>
-                                @endif
-                            @endrole
+                            if (auth()->user()->hasRole('Administrador')) {
+                                $puedeConfirmar = true;
+                            } elseif (auth()->user()->hasRole('Tecnico')) {
+                                $puedeConfirmar = (int) $transferActivo->to_sede_id === (int) auth()->user()->sede_id;
+                            } elseif (auth()->user()->hasRole('Sede')) {
+                                $puedeConfirmar = (int) $transferActivo->to_sede_id === (int) auth()->user()->sede_id;
+                            }
+                        @endphp
+
+                        @if ($puedeConfirmar)
+                            <button type="button" onclick="abrirModalLlegada()"
+                                class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl transition">
+                                <x-heroicon-o-qr-code class="w-5 h-5" />
+                                Confirmar llegada
+                            </button>
                         @endif
                     @endif
                 @endif
@@ -142,7 +122,7 @@
             </div>
         </div>
 
-        @role('Administrador|Tecnico')
+        @role('Administrador|Tecnico|Sede')
             <div
                 class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm mb-8 transition-colors">
 
@@ -152,27 +132,64 @@
 
                         <a href="{{ route('equipos.ficha.excel', $equipo) }}"
                             class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
-                            Excel
+                            Informe EXCEL
                         </a>
 
                         <a href="{{ route('equipos.ficha.pdf', $equipo) }}"
                             class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
-                            PDF
+                            Informe PDF
                         </a>
 
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <div class="text-center">
-                            <a href="{{ route('equipos.qr', $equipo) }}"
-                                class="bg-white p-3 border border-slate-200 dark:border-slate-700 rounded-xl inline-flex items-center justify-center hover:scale-105 hover:shadow-lg transition"
-                                title="Descargar QR">
+                    @php
+                        $transferActivoQr = $equipo->transfers
+                            ->where('estado', 'aprobado')
+                            ->sortByDesc('fecha_traspaso')
+                            ->first();
 
-                                {!! QrCode::format('svg')->size(90)->generate(route('equipos.show', $equipo)) !!}
+                        $esDestinoDelTraspaso =
+                            $transferActivoQr &&
+                            in_array($equipo->estado, ['pendiente_envio', 'en_transito']) &&
+                            (int) $transferActivoQr->to_sede_id === (int) auth()->user()->sede_id;
 
-                            </a>
+                        $puedeVerIdentificativoQr = auth()->user()->hasRole('Administrador') || !$esDestinoDelTraspaso;
+                    @endphp
+
+                    @if ($puedeVerIdentificativoQr)
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" @click.outside="open = false"
+                                class="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white px-5 py-2 rounded-xl text-sm transition">
+                                Identificativo QR
+                                <x-heroicon-o-chevron-down class="w-3.5 h-3.5 transition-transform duration-200"
+                                    x-bind:class="open ? 'rotate-180' : ''" />
+                            </button>
+
+                            <div x-show="open" x-transition
+                                class="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl shadow-lg z-20 overflow-hidden">
+                                <a href="{{ route('equipos.qr', ['equipo' => $equipo, 'formato' => 'svg']) }}"
+                                    class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 transition">
+                                    <span
+                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">SVG</span>
+                                    Vectorial
+                                </a>
+
+                                <a href="{{ route('equipos.qr', ['equipo' => $equipo, 'formato' => 'png']) }}"
+                                    class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 transition">
+                                    <span
+                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">PNG</span>
+                                    Imagen
+                                </a>
+
+                                <a href="{{ route('equipos.qr', ['equipo' => $equipo, 'formato' => 'jpg']) }}"
+                                    class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 transition">
+                                    <span
+                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">JPG</span>
+                                    Comprimido
+                                </a>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                 </div>
 
             </div>
@@ -388,4 +405,171 @@
 
     </div>
 
+    @if ($equipo->estado == 'en_transito' && isset($puedeConfirmar) && $puedeConfirmar)
+        <div id="modal-llegada"
+            class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4">
+
+                <div class="flex justify-between items-center mb-5">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Confirmar llegada</h2>
+                    <button onclick="cerrarModalLlegada()"
+                        class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                        <x-heroicon-o-x-mark class="w-5 h-5" />
+                    </button>
+                </div>
+
+                <div id="seccion-movil" class="hidden">
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-3 text-center">
+                        Apunta la cámara al QR del equipo físico
+                    </p>
+                    <div id="qr-reader"
+                        class="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-600"></div>
+                    <p id="qr-estado" class="text-xs text-center text-slate-400 mt-3">Iniciando cámara...</p>
+                    <div id="qr-error"
+                        class="hidden mt-3 bg-red-100 dark:bg-red-900/40 border border-red-300 text-red-700 dark:text-red-300 px-3 py-2 rounded-xl text-xs">
+                        El QR escaneado no coincide con el equipo esperado.
+                    </div>
+                </div>
+
+                <div id="seccion-pc" class="hidden text-center">
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+                        Escanea este código con tu móvil para continuar desde allí:
+                    </p>
+                    <div id="qr-temporal-img" class="flex justify-center mb-3">
+                        <div class="w-16 h-16 rounded-xl bg-slate-100 dark:bg-slate-700 animate-pulse"></div>
+                    </div>
+                    <p class="text-xs text-slate-400 dark:text-slate-500">El enlace caduca en 10 minutos</p>
+                </div>
+
+                <form id="form-confirmar-llegada" action="{{ route('equipos.confirmarLlegada', $equipo) }}"
+                    method="POST" class="hidden">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="qr_escaneado" id="qr-escaneado-input">
+                </form>
+
+                <button onclick="cerrarModalLlegada()"
+                    class="mt-5 w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-white py-2 rounded-xl text-sm transition">
+                    Cancelar
+                </button>
+
+            </div>
+        </div>
+
+        <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+        <script>
+            const QR_ESPERADO = "{{ route('equipos.show', $equipo) }}";
+            const TOKEN_URL = "{{ route('equipos.generarTokenQr', $equipo) }}";
+            const CSRF_TOKEN = "{{ csrf_token() }}";
+            const ES_MOVIL = /Mobi|Android|iPhone|iPad|iPod|tablet/i.test(navigator.userAgent);
+
+            const normalizar = url => url.replace(/\/$/, '').replace(/^http:/, 'https:');
+
+            let scanner = null;
+
+            function abrirModalLlegada() {
+                document.getElementById('modal-llegada').classList.remove('hidden');
+
+                if (ES_MOVIL) {
+                    document.getElementById('seccion-movil').classList.remove('hidden');
+                    iniciarEscaner();
+                } else {
+                    document.getElementById('seccion-pc').classList.remove('hidden');
+                    generarQrTemporal();
+                }
+            }
+
+            function cerrarModalLlegada() {
+                document.getElementById('modal-llegada').classList.add('hidden');
+                detenerEscaner();
+                // Resetear secciones
+                document.getElementById('seccion-movil').classList.add('hidden');
+                document.getElementById('seccion-pc').classList.add('hidden');
+                document.getElementById('qr-error')?.classList.add('hidden');
+            }
+
+            function iniciarEscaner() {
+                scanner = new Html5Qrcode("qr-reader");
+                scanner.start({
+                        facingMode: "environment"
+                    }, {
+                        fps: 10,
+                        qrbox: {
+                            width: 220,
+                            height: 220
+                        }
+                    },
+                    (decoded) => {
+                        if (normalizar(decoded) === normalizar(QR_ESPERADO)) {
+                            document.getElementById('qr-estado').textContent = 'QR correcto. Confirmando...';
+                            document.getElementById('qr-estado').classList.add('text-green-600');
+                            document.getElementById('qr-error').classList.add('hidden');
+                            detenerEscaner();
+                            setTimeout(() => {
+                                document.getElementById('qr-escaneado-input').value = decoded;
+                                document.getElementById('form-confirmar-llegada').submit();
+                            }, 700);
+                        } else {
+                            document.getElementById('qr-error').classList.remove('hidden');
+                        }
+                    },
+                    () => {}
+                ).catch(err => {
+                    document.getElementById('qr-estado').textContent = 'No se pudo acceder a la cámara: ' + err;
+                });
+            }
+
+            function detenerEscaner() {
+                if (scanner) {
+                    scanner.stop().catch(() => {});
+                    scanner = null;
+                }
+            }
+
+            function generarQrTemporal() {
+                const contenedor = document.getElementById('qr-temporal-img');
+
+                contenedor.innerHTML = `
+        <div class="w-16 h-16 rounded-xl bg-slate-100 dark:bg-slate-700 animate-pulse"></div>
+    `;
+
+                fetch(TOKEN_URL, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': CSRF_TOKEN,
+                            'Accept': 'application/json',
+                        }
+                    })
+                    .then(r => {
+                        if (!r.ok) {
+                            throw new Error('Error al generar el token');
+                        }
+
+                        return r.json();
+                    })
+                    .then(data => {
+                        if (!data.qr) {
+                            throw new Error('No se recibió el QR temporal');
+                        }
+
+                        contenedor.innerHTML = `
+                <div class="bg-white p-3 rounded-xl inline-block shadow border border-slate-200">
+                    ${data.qr}
+                </div>
+            `;
+                    })
+                    .catch(() => {
+                        contenedor.innerHTML = `
+                <div class="bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl text-xs">
+                    Error al generar el enlace temporal.
+                </div>
+            `;
+                    });
+            }
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') cerrarModalLlegada();
+            });
+        </script>
+    @endif
 </x-app-layout>

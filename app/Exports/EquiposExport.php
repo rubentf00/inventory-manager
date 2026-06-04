@@ -67,7 +67,7 @@ class EquiposExport implements FromCollection, WithHeadings
                         'en_transito' => 'En tránsito',
                         default => $equipo->estado
                     },
-                    $equipo->empleado->name ?? 'En almacén',
+                    $equipo->sede->nombre ?? '—',
                     $equipo->ubicacion,
                     $equipo->fecha_compra,
                     $equipo->precio,

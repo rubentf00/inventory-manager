@@ -71,6 +71,7 @@ class UserController extends Controller
             'rol' => 'required|in:Administrador,Tecnico,Sede',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
+            'sede_id' => 'nullable|exists:sedes,id',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -86,6 +87,7 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
+            'sede_id' => $request->sede_id,
             'foto' => $foto,
         ]);
 
@@ -119,6 +121,7 @@ class UserController extends Controller
             'rol' => 'required|in:Administrador,Tecnico,Sede',
             'ubicacion' => 'nullable|string|max:255',
             'departamento' => 'nullable|string|max:255',
+            'sede_id' => 'nullable|exists:sedes,id',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -135,6 +138,7 @@ class UserController extends Controller
             'email' => $request->email,
             'ubicacion' => $request->ubicacion,
             'departamento' => $request->departamento,
+            'sede_id' => $request->sede_id,
             'foto' => $usuario->foto,
         ]);
 

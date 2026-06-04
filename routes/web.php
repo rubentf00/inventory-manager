@@ -51,6 +51,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])->name('transfers.store');
         Route::patch('/transfers/{transfer}/confirmar-envio', [TransferController::class, 'confirmarEnvio'])->name('transfers.confirmarEnvio');
         Route::patch('/equipos/{equipo}/confirmar-llegada', [EquipoController::class, 'confirmarLlegada'])->name('equipos.confirmarLlegada');
+        Route::post('/equipos/{equipo}/generar-token-qr', [EquipoController::class, 'generarTokenQr'])->name('equipos.generarTokenQr');
+        Route::get('/confirmar-llegada/movil/{token}', [EquipoController::class, 'confirmarLlegadaMovil'])->name('equipos.confirmarLlegada.movil');
     });
 
     Route::middleware('role:Administrador|Tecnico')->group(function () {

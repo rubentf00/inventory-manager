@@ -133,19 +133,19 @@
                 @endrole
 
                 <div
-                    class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-x-auto border border-slate-200 dark:border-slate-700 transition-colors">
+                    class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 transition-colors">
 
-                    <table class="w-full min-w-[1100px]">
+                    <table class="w-full text-sm">
 
                         <thead class="bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white">
 
                             <tr>
-                                <th class="p-4 text-left">Etiqueta</th>
+                                <th class="p-3 text-left">Etiqueta</th>
                                 <th class="p-3 text-left">Categoría</th>
-                                <th class="p-4 text-left">Marca</th>
-                                <th class="p-4 text-left min-w-[120px]">Estado</th>
-                                <th class="p-4 text-left">Sede asignada</th>
-                                <th class="p-4 text-left min-w-[280px]">Acciones</th>
+                                <th class="p-3 text-left">Marca</th>
+                                <th class="p-3 text-left">Estado</th>
+                                <th class="p-3 text-left">Sede asignada</th>
+                                <th class="p-3 text-left">Acciones</th>
                             </tr>
 
                         </thead>
@@ -156,12 +156,12 @@
 
                                 <tr
                                     class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition {{ request('destacado') == $equipo->id ? 'bg-green-100 dark:bg-green-900/40 ring-2 ring-green-400' : '' }}">
-                                    <td class="p-4 font-semibold text-slate-900 dark:text-white">
+                                    <td class="p-3 font-semibold text-slate-900 dark:text-white">
                                         {{ $equipo->etiqueta }}
                                     </td>
-                                    <td class="p-4">{{ $equipo->categoria }}</td>
-                                    <td class="p-4">{{ $equipo->marca }}</td>
-                                    <td class="p-4 w-[120px]">
+                                    <td class="p-3">{{ $equipo->categoria }}</td>
+                                    <td class="p-3">{{ $equipo->marca }}</td>
+                                    <td class="p-3 w-[120px]">
 
                                         @if ($equipo->estado == 'en_uso')
                                             <span
@@ -196,11 +196,11 @@
 
                                     </td>
 
-                                    <td class="p-4 text-slate-900 dark:text-white">
+                                    <td class="p-3 text-slate-900 dark:text-white">
                                         {{ $equipo->sede->nombre ?? 'Sin asignar' }}
                                     </td>
 
-                                    <td class="p-4 text-slate-700 dark:text-slate-200">
+                                    <td class="p-3 text-slate-700 dark:text-slate-200">
                                         <div class="flex gap-2 flex-wrap">
                                             <a href="{{ route('equipos.show', $equipo) }}"
                                                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">Ver

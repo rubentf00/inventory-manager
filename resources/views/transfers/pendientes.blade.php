@@ -353,25 +353,13 @@
                                         </div>
 
                                         @if (auth()->user()->hasRole('Administrador') ||
-                                                (auth()->user()->hasRole('Sede') && $transfer->to_sede_id == auth()->user()->sede_id) ||
-                                                ($transfer->to_sede_id == config('inventario.sede_tecnica_id') && auth()->user()->hasRole('Tecnico')))
-                                            <form action="{{ route('equipos.confirmarLlegada', $transfer->equipo) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('¿Confirmas que el equipo ha llegado a tu sede?');">
-                                                @csrf
-                                                @method('PATCH')
-
-                                                <button type="submit"
-                                                    class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-xl transition font-semibold">
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        class="h-4 w-4 inline-block mr-1" fill="none"
-                                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            d="M4.5 12.75l6 6 9-13.5" />
-                                                    </svg>
-                                                    Confirmar llegada
-                                                </button>
-                                            </form>
+                                                (auth()->user()->hasRole('Sede') && (int) $transfer->to_sede_id === (int) auth()->user()->sede_id) ||
+                                                (auth()->user()->hasRole('Tecnico') && (int) $transfer->to_sede_id === (int) auth()->user()->sede_id))
+                                            <a href="{{ route('equipos.show', $transfer->equipo) }}"
+                                                class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-xl transition font-semibold">
+                                                <x-heroicon-o-qr-code class="w-4 h-4" />
+                                                Validar llegada
+                                            </a>
                                         @else
                                             <span
                                                 class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-sm font-semibold px-4 py-2 rounded-xl">

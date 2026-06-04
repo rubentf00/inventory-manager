@@ -109,16 +109,16 @@
                 <div
                     class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg overflow-x-auto border border-slate-200 dark:border-slate-700 transition-colors">
 
-                    <table class="w-full min-w-[1000px]">
+                    <table class="w-full text-sm">
 
                         <thead class="bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white">
                             <tr>
-                                <th class="p-4 text-left">Equipo</th>
-                                <th class="p-4 text-left">Desde</th>
-                                <th class="p-4 text-left">Hacia</th>
-                                <th class="p-4 text-left">Motivo</th>
-                                <th class="p-4 text-left">Estado</th>
-                                <th class="p-4 text-left">Fecha</th>
+                                <th class="px-3 py-3 text-left">Equipo</th>
+                                <th class="px-3 py-3 text-left">Desde</th>
+                                <th class="px-3 py-3 text-left">Hacia</th>
+                                <th class="px-3 py-3 text-left">Motivo</th>
+                                <th class="px-3 py-3 text-left">Estado</th>
+                                <th class="px-3 py-3 text-left">Fecha</th>
                             </tr>
                         </thead>
 
@@ -128,7 +128,7 @@
                                 <tr
                                     class="border-b border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition">
 
-                                    <td class="p-4 font-semibold text-slate-900 dark:text-white">
+                                    <td class="px-3 py-3 font-semibold text-slate-900 dark:text-white">
                                         @if ($transfer->equipo)
                                             <a href="{{ route('equipos.show', $transfer->equipo) }}"
                                                 class="text-blue-600 dark:text-blue-400 hover:underline">
@@ -139,19 +139,19 @@
                                         @endif
                                     </td>
 
-                                    <td class="p-4 text-slate-700 dark:text-slate-300">
+                                    <td class="px-3 py-3 text-slate-700 dark:text-slate-300">  {{-- desde --}}
                                         {{ $transfer->fromSede->nombre ?? 'Sin sede' }}
                                     </td>
 
-                                    <td class="p-4 text-slate-700 dark:text-slate-300">
+                                    <td class="px-3 py-3 text-slate-700 dark:text-slate-300">  {{-- hacia --}}
                                         {{ $transfer->toSede->nombre ?? 'Sin sede' }}
                                     </td>
 
-                                    <td class="p-4 text-slate-700 dark:text-slate-300">
+                                    <td class="px-3 py-3 text-slate-700 dark:text-slate-300 max-w-[160px] truncate" title="{{ $transfer->motivo }}">
                                         {{ $transfer->motivo ?? 'Sin motivo' }}
                                     </td>
 
-                                    <td class="p-4">
+                                    <td class="px-3 py-3">
                                         @if ($transfer->estado == 'pendiente')
                                             <span
                                                 class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">
@@ -175,7 +175,7 @@
                                         @endif
                                     </td>
 
-                                    <td class="p-4 text-slate-700 dark:text-slate-300">
+                                    <td class="px-3 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">  {{-- fecha --}}
                                         {{ \Carbon\Carbon::parse($transfer->created_at)->format('d/m/Y H:i') }}
                                     </td>
 
