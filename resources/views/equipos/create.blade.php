@@ -33,7 +33,8 @@
                     required>
                     <option value="">Selecciona una categoría</option>
                     @foreach ($categorias as $categoria)
-                        <option value="{{ $categoria->nombre }}" {{ old('categoria') == $categoria->nombre ? 'selected' : '' }}>{{ $categoria->nombre }}
+                        <option value="{{ $categoria->nombre }}"
+                            {{ old('categoria') == $categoria->nombre ? 'selected' : '' }}>{{ $categoria->nombre }}
                         </option>
                     @endforeach
                 </select>
@@ -66,14 +67,16 @@
             </div>
 
             <div>
-                <label class="block font-semibold mb-2 text-slate-900 dark:text-white">Sede asignada</label>
+                <label class="block font-semibold mb-2 text-slate-900 dark:text-white">
+                    Sede asignada
+                </label>
 
                 <select name="sede_id" id="sede_id"
-                    class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3">
 
                     <option value="">Sin asignar / En almacén</option>
 
-                    @foreach($ubicaciones as $sede)
+                    @foreach ($sedes as $sede)
                         <option value="{{ $sede->id }}" {{ old('sede_id') == $sede->id ? 'selected' : '' }}>
                             {{ $sede->nombre }}
                         </option>

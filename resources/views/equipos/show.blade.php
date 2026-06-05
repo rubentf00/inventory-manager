@@ -87,7 +87,7 @@
                     @endphp
 
                     @if ($transferActivo)
-                        @role('Administrador|Tecnico')
+                        @role('Administrador')
                             <form action="{{ route('transfers.confirmarEnvio', $transferActivo) }}" method="POST"
                                 onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado?');">
                                 @csrf
@@ -115,15 +115,59 @@
                     @endif
                 @endif
 
-                @role('Administrador|Tecnico|Sede')
-                    @if (!in_array($equipo->estado, ['baja', 'pendiente_traspaso', 'pendiente_envio', 'en_transito']))
+                @role('Administrador|Sede')
+                    @if (
+                        !in_array($equipo->estado, [
+                            'baja',
+                            'pendiente_traspaso',
+                            'pendiente_envio',
+                            'en_transito',
+                            'pendiente_revision',
+                            'en_reparacion',
+                        ]))
                         <a href="{{ route('transfers.create', $equipo) }}"
                             class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-3 rounded-xl transition">
                             @role('Sede')
-                                Solicitar traspaso
+                                Solicitar reubicación
                             @else
-                                Traspasar
+                                Reubicar equipo
                             @endrole
+                        </a>
+                    @endif
+                @endrole
+
+                @role('Sede')
+                    @if ((int) $equipo->sede_id === (int) auth()->user()->sede_id)
+                        @php $incAbierta = $equipo->incidenciaAbierta; @endphp
+
+                        @if ($incAbierta)
+                            <a href="{{ route('incidencias.show', $incAbierta) }}"
+                                class="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-3 rounded-xl transition">
+                                Ver incidencia activa
+                            </a>
+                        @elseif (
+                            !in_array($equipo->estado, [
+                                'baja',
+                                'pendiente_traspaso',
+                                'pendiente_envio',
+                                'en_transito',
+                                'pendiente_revision',
+                                'pendiente_envio_taller',
+                                'en_transito_taller',
+                            ]))
+                            <a href="{{ route('incidencias.create', $equipo) }}"
+                                class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition font-semibold">
+                                Reportar incidencia
+                            </a>
+                        @endif
+                    @endif
+                @endrole
+
+                @role('Administrador|Tecnico')
+                    @if ($equipo->incidencias->isNotEmpty())
+                        <a href="{{ route('incidencias.index') }}"
+                            class="bg-yellow-600 hover:bg-yellow-700 text-white px-5 py-3 rounded-xl transition text-sm">
+                            Incidencias ({{ $equipo->incidencias->count() }})
                         </a>
                     @endif
                 @endrole
@@ -142,19 +186,21 @@
 
                 <div class="flex flex-wrap items-center justify-center gap-6">
 
-                    <div class="flex items-center gap-3">
+                    @role('Administrador|Tecnico')
+                        <div class="flex items-center gap-3">
 
-                        <a href="{{ route('equipos.ficha.excel', $equipo) }}"
-                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
-                            Informe EXCEL
-                        </a>
+                            <a href="{{ route('equipos.ficha.excel', $equipo) }}"
+                                class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
+                                Informe EXCEL
+                            </a>
 
-                        <a href="{{ route('equipos.ficha.pdf', $equipo) }}"
-                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
-                            Informe PDF
-                        </a>
+                            <a href="{{ route('equipos.ficha.pdf', $equipo) }}"
+                                class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-xl text-sm transition">
+                                Informe PDF
+                            </a>
 
-                    </div>
+                        </div>
+                    @endrole
 
                     @php
                         $transferActivoQr = $equipo->transfers
@@ -181,29 +227,38 @@
 
                             <div x-show="open" x-transition
                                 class="absolute right-0 mt-2 w-44 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl shadow-lg z-20 overflow-hidden">
+
                                 <a href="{{ route('equipos.qr', ['equipo' => $equipo, 'formato' => 'svg']) }}"
                                     class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 transition">
                                     <span
-                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">SVG</span>
+                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">
+                                        SVG
+                                    </span>
                                     Vectorial
                                 </a>
 
                                 <a href="{{ route('equipos.qr', ['equipo' => $equipo, 'formato' => 'png']) }}"
                                     class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 transition">
                                     <span
-                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">PNG</span>
+                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">
+                                        PNG
+                                    </span>
                                     Imagen
                                 </a>
 
                                 <a href="{{ route('equipos.qr', ['equipo' => $equipo, 'formato' => 'jpg']) }}"
                                     class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-600 transition">
                                     <span
-                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">JPG</span>
+                                        class="font-mono text-xs bg-slate-200 dark:bg-slate-500 px-1.5 py-0.5 rounded w-8 text-center">
+                                        JPG
+                                    </span>
                                     Comprimido
                                 </a>
+
                             </div>
                         </div>
                     @endif
+
                 </div>
 
             </div>

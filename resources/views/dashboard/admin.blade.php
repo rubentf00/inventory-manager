@@ -181,4 +181,45 @@
 
     </a>
 
+    <a href="{{ route('incidencias.index') }}"
+        class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 hover:shadow-xl hover:-translate-y-1 transition group">
+
+        <div class="mb-6">
+            <x-heroicon-o-exclamation-triangle class="w-10 h-10 text-red-600 dark:text-red-400" />
+        </div>
+
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            Mis incidencias
+        </h3>
+
+        <p class="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+            Reporta fallos técnicos y consulta el estado de tus incidencias.
+        </p>
+
+        <span class="text-red-600 dark:text-red-400 font-semibold">
+            Ver incidencias →
+        </span>
+    </a>
+
+    <a href="{{ route('incidencias.historial') }}"
+        class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+
+        <div class="w-14 h-14 mb-5">
+            <x-heroicon-o-arrow-path class="w-full h-full text-yellow-600" />
+        </div>
+
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-yellow-600 transition">
+            Historial de incidencias
+        </h2>
+
+        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Consulta el historial de incidencias relacionadas con tu sede.
+        </p>
+
+        <div class="mt-6 text-sm font-semibold text-yellow-600">
+            Ver historial →
+        </div>
+
+    </a>
+
 </div>

@@ -85,8 +85,8 @@
                                 class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                                 <option value="">Todas las ubicaciones</option>
                                 @foreach ($ubicaciones as $ubi)
-                                    <option value="{{ $ubi->nombre }}" @selected($ubicacion == $ubi->nombre)>
-                                        {{ $ubi->nombre }}
+                                    <option value="{{ $ubi }}" @selected($ubicacion == $ubi)>
+                                        {{ $ubi }}
                                     </option>
                                 @endforeach
                             </select>
@@ -250,16 +250,10 @@
                                                             ->first();
                                                     @endphp
                                                     @if ($tActivo)
-                                                        <form action="{{ route('equipos.confirmarLlegada', $equipo) }}"
-                                                            method="POST"
-                                                            onsubmit="return confirm('¿Confirmas que este equipo ha llegado a tu sede?');">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <button type="submit"
-                                                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                                Confirmar llegada
-                                                            </button>
-                                                        </form>
+                                                        <a href="{{ route('equipos.show', $equipo) }}"
+                                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                            Confirmar llegada
+                                                        </a>
                                                     @endif
                                                 @endif
 
@@ -323,16 +317,10 @@
                                                             ->first();
                                                     @endphp
                                                     @if ($tActivo)
-                                                        <form action="{{ route('equipos.confirmarLlegada', $equipo) }}"
-                                                            method="POST"
-                                                            onsubmit="return confirm('¿Confirmas que el equipo ha llegado a tu sede?');">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <button type="submit"
-                                                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                                Confirmar llegada
-                                                            </button>
-                                                        </form>
+                                                        <a href="{{ route('equipos.show', $equipo) }}"
+                                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                            Confirmar llegada
+                                                        </a>
                                                     @endif
                                                 @elseif($equipo->estado !== 'baja' && $equipo->estado !== 'pendiente_traspaso')
                                                     <a href="{{ route('transfers.create', $equipo) }}"

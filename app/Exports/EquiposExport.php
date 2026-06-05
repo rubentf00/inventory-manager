@@ -65,6 +65,8 @@ class EquiposExport implements FromCollection, WithHeadings
                         'en_reparacion' => 'En reparación',
                         'baja' => 'Dado de baja',
                         'en_transito' => 'En tránsito',
+                        'pendiente_traspaso' => 'Pendiente de traspaso',
+                        'pendiente_envio' => 'Pendiente de envío',
                         default => $equipo->estado
                     },
                     $equipo->sede->nombre ?? '—',

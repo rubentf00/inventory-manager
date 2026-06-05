@@ -55,51 +55,39 @@
         </div>
     </a>
 
-    <a href="{{ route('transfers.pendientes') }}"
-        class="relative group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
+    <a href="{{ route('incidencias.index') }}"
+        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8 hover:shadow-xl hover:-translate-y-1 transition group">
 
-        @if ($contadorTraspasos > 0)
-            <div
-                class="absolute top-4 right-4 inline-flex items-center gap-1.5 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
-                <span class="relative flex h-2 w-2">
-                    <span
-                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                </span>
-                {{ $contadorTraspasos }}
-            </div>
-        @endif
-
-        <div class="w-14 h-14 mb-5">
-            <x-heroicon-o-arrows-right-left class="w-full h-full text-purple-600" />
+        <div class="mb-6">
+            <x-heroicon-o-exclamation-triangle class="w-10 h-10 text-red-600 dark:text-red-400" />
         </div>
 
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 transition">
-            Traspasos pendientes
-        </h2>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">
+            Incidencias
+        </h3>
 
-        <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Aprobar solicitudes de las sedes y confirmar llegada de equipos en tránsito.
+        <p class="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+            Revisa y gestiona las incidencias técnicas de los equipos.
         </p>
 
-        <div class="mt-6 text-sm font-semibold text-purple-600">
-            Revisar →
-        </div>
+        <span class="text-red-600 dark:text-red-400 font-semibold">
+            Ver incidencias →
+        </span>
     </a>
 
-    <a href="{{ route('transfers.historial.general') }}"
+    <a href="{{ route('incidencias.historial') }}"
         class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-7 shadow-lg hover:-translate-y-1 hover:shadow-2xl dark:hover:bg-slate-700/60 transition-all duration-300">
 
         <div class="w-14 h-14 mb-5">
             <x-heroicon-o-arrow-path class="w-full h-full text-purple-600" />
         </div>
 
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-purple-600 transition">
-            Historial de traspasos
+        <h2 class="text-xl font-bold text-slate-900 dark:text-yellow-600 group-hover:text-purple-600 transition">
+            Historial de incidencias
         </h2>
 
         <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Consulta el historial de traspasos relacionados con tu sede.
+            Consulta el historial de incidencias.
         </p>
 
         <div class="mt-6 text-sm font-semibold text-purple-600">

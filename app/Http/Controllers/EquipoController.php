@@ -80,7 +80,10 @@ class EquipoController extends Controller
             ->get();
 
         $sedes = Sede::orderBy('nombre')->get();
-        $ubicaciones = Sede::orderBy('nombre')->get();
+        $ubicaciones = Equipo::whereNotNull('ubicacion')
+            ->distinct()
+            ->orderBy('ubicacion')
+            ->pluck('ubicacion');
         $departamentos = Departamento::orderBy('nombre')->get();
 
         return view('equipos.index', compact(
@@ -104,7 +107,10 @@ class EquipoController extends Controller
         $empleados = User::role(['Sede', 'Tecnico'])->orderBy('name')->get();
         $sedes = Sede::orderBy('nombre')->get();
         $categorias = Categoria::orderBy('nombre')->get();
-        $ubicaciones = Sede::orderBy('nombre')->get();
+        $ubicaciones = Equipo::whereNotNull('ubicacion')
+            ->distinct()
+            ->orderBy('ubicacion')
+            ->pluck('ubicacion');
         $departamentos = Departamento::orderBy('nombre')->get();
 
         return view('equipos.create', compact('empleados', 'sedes', 'categorias', 'ubicaciones', 'departamentos'));
@@ -621,6 +627,12 @@ class EquipoController extends Controller
     public function descargarQr(Request $request, Equipo $equipo)
     {
         $this->autorizarEquipo($equipo);
+        if (
+            auth()->user()->hasRole('Sede') &&
+            (int) $equipo->sede_id !== (int) auth()->user()->sede_id
+        ) {
+            abort(403);
+        }
 
         $transferActivo = $equipo->transfers()
             ->where('estado', 'aprobado')

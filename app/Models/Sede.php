@@ -32,4 +32,9 @@ class Sede extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function incidencias()
+    {
+        return $this->hasMany(\App\Models\Incidencia::class);
+    }
 }

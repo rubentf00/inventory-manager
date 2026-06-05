@@ -22,7 +22,17 @@ class TransferController extends Controller
             abort(403);
         }
 
+        if (
+            auth()->user()->hasRole('Tecnico')
+            && (int) $equipo->sede_id !== (int) auth()->user()->sede_id
+        ) {
+            abort(403);
+        }
+
         $sedesDestino = Sede::where('id', '!=', $equipo->sede_id)
+            ->when(auth()->user()->hasRole('Sede'), function ($q) {
+                $q->where('es_tecnica', false);
+            })
             ->orderBy('nombre')
             ->get();
 
@@ -38,6 +48,19 @@ class TransferController extends Controller
             abort(403);
         }
 
+        if (
+            auth()->user()->hasRole('Tecnico')
+            && (int) $equipo->sede_id !== (int) auth()->user()->sede_id
+        ) {
+            abort(403);
+        }
+
+        if (in_array($equipo->estado, ['baja', 'pendiente_traspaso', 'pendiente_envio', 'en_transito'])) {
+            return redirect()
+                ->route('equipos.show', $equipo)
+                ->with('error', 'Este equipo no se puede traspasar en su estado actual.');
+        }
+
         $request->validate([
             'to_sede_id' => 'required|exists:sedes,id',
             'motivo' => 'required|string|max:1000',
@@ -48,6 +71,13 @@ class TransferController extends Controller
 
         if ($fromSedeId == $toSedeId) {
             return back()->with('error', 'El equipo ya pertenece a esa sede.');
+        }
+
+        if (auth()->user()->hasRole('Sede')) {
+            $sedeDestino = Sede::findOrFail($request->to_sede_id);
+            if ($sedeDestino->es_tecnica) {
+                return back()->with('error', 'No puedes solicitar reubicación hacia una sede técnica. Usa "Reportar incidencia" si el equipo tiene una avería.');
+            }
         }
 
         $esSede = auth()->user()->hasRole('Sede');
@@ -91,6 +121,8 @@ class TransferController extends Controller
 
     public function aprobar(Transfer $transfer)
     {
+
+        $this->autorizarTransferTecnico($transfer);
         if ($transfer->estado !== 'pendiente') {
             return back()->with('error', 'Este traspaso ya fue procesado.');
         }
@@ -110,6 +142,7 @@ class TransferController extends Controller
 
     public function confirmarEnvio(Transfer $transfer)
     {
+        $this->autorizarTransferTecnico($transfer);
         if ($transfer->estado !== 'aprobado') {
             return back()->with('error', 'Este traspaso todavía no está aprobado.');
         }
@@ -143,6 +176,7 @@ class TransferController extends Controller
 
     public function rechazar(Transfer $transfer)
     {
+        $this->autorizarTransferTecnico($transfer);
         if ($transfer->estado !== 'pendiente') {
             return back()->with('error', 'Este traspaso ya fue procesado.');
         }
@@ -151,8 +185,7 @@ class TransferController extends Controller
 
         $transfer->equipo->update([
             'sede_id' => $transfer->from_sede_id,
-            'empleado_id' => $transfer->from_user_id,
-            'estado' => $transfer->from_user_id ? 'en_uso' : 'en_almacen',
+            'estado' => 'en_almacen',
         ]);
 
         return back()->with('success', 'Traspaso rechazado.');
@@ -205,6 +238,13 @@ class TransferController extends Controller
             });
         }
 
+        if ($esTecnico) {
+            $pendientesEnvioQuery->where(function ($q) use ($sedeId) {
+                $q->where('from_sede_id', $sedeId)
+                    ->orWhere('to_sede_id', $sedeId);
+            });
+        }
+
         if ($esAdmin && $fromSedeId) {
             $pendientesEnvioQuery->where('from_sede_id', $fromSedeId);
         }
@@ -230,13 +270,6 @@ class TransferController extends Controller
 
         if ($esTecnico) {
             $enTransitoQuery->where(function ($q) use ($sedeId) {
-                $q->where('from_sede_id', $sedeId)
-                    ->orWhere('to_sede_id', $sedeId);
-            });
-        }
-
-        if ($esTecnico) {
-            $pendientesEnvioQuery->where(function ($q) use ($sedeId) {
                 $q->where('from_sede_id', $sedeId)
                     ->orWhere('to_sede_id', $sedeId);
             });
@@ -325,43 +358,20 @@ class TransferController extends Controller
         ));
     }
 
-    public function forzarLlegada(Equipo $equipo)
+    private function autorizarTransferTecnico(Transfer $transfer): void
     {
-        if ($equipo->estado !== 'en_transito') {
-            return back()->with('error', 'Este equipo no está en tránsito.');
+        $user = auth()->user();
+
+        if (!$user->hasRole('Tecnico')) {
+            return;
         }
 
-        $transfer = $equipo->transfers()
-            ->where('estado', 'aprobado')
-            ->latest()
-            ->first();
-
-        if (!$transfer) {
-            return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
+        if (
+            (int) $transfer->from_sede_id !== (int) $user->sede_id &&
+            (int) $transfer->to_sede_id !== (int) $user->sede_id
+        ) {
+            abort(403);
         }
-
-        $updateData = ['estado' => 'completado'];
-        if ($transfer->qr_token) {
-            $updateData['qr_token_used'] = true;
-        }
-        $transfer->update($updateData);
-
-        $equipo->update([
-            'sede_id' => $transfer->to_sede_id,
-            'empleado_id' => null,
-            'estado' => 'en_almacen',
-        ]);
-
-        try {
-            $destinatarios = User::role(['Administrador', 'Tecnico'])->get();
-            foreach ($destinatarios as $destinatario) {
-                Mail::to($destinatario->email)->send(new EquipoRecibido($equipo, $transfer, auth()->user()));
-            }
-        } catch (\Exception $e) {
-        }
-
-        return redirect()
-            ->route('equipos.show', $equipo)
-            ->with('success', 'Llegada forzada correctamente por el administrador.');
     }
+
 }

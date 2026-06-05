@@ -68,4 +68,15 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Departamento::class, 'departamento_id');
     }
+
+    public function incidenciasReportadas()
+    {
+        return $this->hasMany(\App\Models\Incidencia::class, 'user_id');
+    }
+
+    public function incidenciasAsignadas()
+    {
+        return $this->hasMany(\App\Models\Incidencia::class, 'tecnico_id');
+    }
+
 }

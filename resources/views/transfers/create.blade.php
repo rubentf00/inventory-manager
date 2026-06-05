@@ -7,16 +7,20 @@
             <div class="mb-10">
                 <h1 class="text-4xl font-bold">
                     @role('Sede')
-                        Solicitar traspaso
+                        Solicitar reubicación
                     @else
-                        Traspasar equipo
+                        Reubicar equipo
                     @endrole
                 </h1>
                 <p class="text-slate-600 dark:text-slate-400 mt-2">
                     @role('Sede')
-                        Tu solicitud quedará pendiente de aprobación por el técnico o administrador.
+                        Tu solicitud de reubicación quedará pendiente de aprobación.
+                        <br>
+                        <span class="text-orange-600 dark:text-orange-400 font-medium">
+                            Si el equipo tiene una avería, usa "Reportar incidencia" desde la ficha del equipo.
+                        </span>
                     @else
-                        El traspaso se ejecutará de forma inmediata.
+                        El traslado se procesará una vez confirmes el envío físico.
                     @endrole
                 </p>
             </div>
@@ -68,14 +72,15 @@
 
                             @foreach ($sedesDestino as $sede)
                                 <option value="{{ $sede->id }}">
-                                    {{ $sede->nombre }}{{ $sede->es_tecnica ? ' ⭐' : '' }}
+                                    {{ $sede->nombre }}
+                                    @role('Administrador|Tecnico')
+                                        @if ($sede->es_tecnica) ⭐ Servicio técnico
+                                        @endif
+                                    @endrole
                                 </option>
                             @endforeach
 
                         </select>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                            Las sedes marcadas con ⭐ son de servicio técnico.
-                        </p>
                     </div>
 
                     <div>

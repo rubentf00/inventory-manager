@@ -4,10 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\User;
-use App\Models\Categoria;
-use App\Models\Sede;
-use App\Models\Departamento;
 
 /**
  * @property int $id
@@ -66,4 +62,15 @@ class Equipo extends Model
         return $this->belongsTo(Departamento::class, 'departamento_id');
     }
 
+    public function incidencias()
+    {
+        return $this->hasMany(Incidencia::class);
+    }
+    
+    public function incidenciaAbierta()
+    {
+        return $this->hasOne(Incidencia::class)
+            ->whereIn('estado', Incidencia::$estadosActivos)
+            ->latest();
+    }
 }
