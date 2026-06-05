@@ -238,7 +238,7 @@
 
                                         @if (auth()->user()->hasRole('Administrador') ||
                                                 (auth()->user()->hasRole('Sede') && $transfer->from_sede_id == auth()->user()->sede_id) ||
-                                                (auth()->user()->hasRole('Tecnico') && $transfer->from_sede_id == config('inventario.sede_tecnica_id')))
+                                                (auth()->user()->hasRole('Tecnico') && $transfer->from_sede_id == auth()->user()->sede_id))
                                             <form action="{{ route('transfers.confirmarEnvio', $transfer) }}"
                                                 method="POST"
                                                 onsubmit="return confirm('¿Confirmas que el equipo ha sido enviado físicamente?');">

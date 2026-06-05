@@ -218,7 +218,7 @@ class EquipoController extends Controller
                 ->where('estado', 'aprobado')
                 ->exists();
 
-            if ($equipo->sede_id !== $userSedeId && !$tieneTransferDesdeSuSede) {
+            if ((int) $equipo->sede_id !== (int) $userSedeId && !$tieneTransferDesdeSuSede) {
                 abort(403);
             }
         }
@@ -402,7 +402,8 @@ class EquipoController extends Controller
             return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
         }
 
-        $esTecnicoDestino = $transfer->to_sede_id == config('inventario.sede_tecnica_id');
+        $sedeDestino = Sede::find($transfer->to_sede_id);
+        $esTecnicoDestino = $sedeDestino && $sedeDestino->es_tecnica;
 
         if ($esTecnicoDestino) {
             if (!auth()->user()->hasRole('Administrador') && !auth()->user()->hasRole('Tecnico')) {
@@ -414,7 +415,7 @@ class EquipoController extends Controller
             }
             if (
                 auth()->user()->hasRole('Sede')
-                && $transfer->to_sede_id !== auth()->user()->sede_id
+                && (int) $transfer->to_sede_id !== (int) auth()->user()->sede_id
             ) {
                 abort(403);
             }
@@ -433,15 +434,16 @@ class EquipoController extends Controller
             return back()->with('error', 'El QR escaneado no coincide con el equipo esperado.');
         }
 
-        $transfer->update([
-            'estado' => 'completado',
-            'qr_token_used' => true,
-        ]);
+        $updateData = ['estado' => 'completado'];
+        if ($transfer->qr_token) {
+            $updateData['qr_token_used'] = true;
+        }
+        $transfer->update($updateData);
 
         $equipo->update([
             'sede_id' => $transfer->to_sede_id,
             'empleado_id' => null,
-            'estado' => $esTecnicoDestino ? 'en_almacen' : 'en_uso',
+            'estado' => 'en_almacen',
         ]);
 
         try {
@@ -528,13 +530,68 @@ class EquipoController extends Controller
             return view('equipos.qr-error', ['mensaje' => 'Este enlace ha caducado. Genera uno nuevo desde el PC.']);
         }
 
-        if (!auth()->check()) {
-            return redirect()->route('login');
+        $equipo = $transfer->equipo;
+
+        return view('equipos.confirmar-llegada-movil', compact('equipo', 'transfer', 'token'));
+    }
+
+    public function procesarConfirmacionMovil(Request $request, string $token)
+    {
+        $transfer = Transfer::where('qr_token', $token)
+            ->where('estado', 'aprobado')
+            ->first();
+
+        if (!$transfer) {
+            return view('equipos.qr-error', ['mensaje' => 'El enlace no es válido o ya fue utilizado.']);
+        }
+
+        if ($transfer->qr_token_used) {
+            return view('equipos.qr-error', ['mensaje' => 'Este enlace ya fue utilizado.']);
+        }
+
+        if (now()->isAfter($transfer->qr_token_expires_at)) {
+            return view('equipos.qr-error', ['mensaje' => 'Este enlace ha caducado. Genera uno nuevo desde el PC.']);
         }
 
         $equipo = $transfer->equipo;
 
-        return view('equipos.confirmar-llegada-movil', compact('equipo', 'transfer', 'token'));
+        $qrEsperado = route('equipos.show', $equipo);
+        $qrEscaneado = $request->input('qr_escaneado');
+
+        if (!$qrEscaneado) {
+            return back()->with('error', 'No se recibió ningún código QR escaneado.');
+        }
+
+        $normalizar = fn($url) => rtrim(preg_replace('/^http:/', 'https:', $url), '/');
+
+        if ($normalizar($qrEscaneado) !== $normalizar($qrEsperado)) {
+            return back()->with('error', 'El QR escaneado no coincide con el equipo esperado.');
+        }
+
+        $sedeDestino = Sede::find($transfer->to_sede_id);
+        $esTecnicoDestino = $sedeDestino && $sedeDestino->es_tecnica;
+
+        $transfer->update([
+            'estado' => 'completado',
+            'qr_token_used' => true,
+        ]);
+
+        $equipo->update([
+            'sede_id' => $transfer->to_sede_id,
+            'empleado_id' => null,
+            'estado' => 'en_almacen',
+        ]);
+
+        try {
+            $destinatarios = User::role(['Administrador', 'Tecnico'])->get();
+            foreach ($destinatarios as $destinatario) {
+                Mail::to($destinatario->email)->send(new EquipoRecibido($equipo, $transfer, null));
+            }
+        } catch (\Exception $e) {
+            // La llegada se confirma aunque falle el email
+        }
+
+        return view('equipos.llegada-confirmada', compact('equipo'));
     }
 
     public function exportarFichaPdf(Equipo $equipo)
@@ -616,5 +673,45 @@ class EquipoController extends Controller
         return response($qr)
             ->header('Content-Type', 'image/png')
             ->header('Content-Disposition', 'attachment; filename="' . $nombre . '.png"');
+    }
+
+    public function forzarLlegada(Equipo $equipo)
+    {
+        if ($equipo->estado !== 'en_transito') {
+            return back()->with('error', 'Este equipo no está en tránsito.');
+        }
+
+        $transfer = $equipo->transfers()
+            ->where('estado', 'aprobado')
+            ->latest()
+            ->first();
+
+        if (!$transfer) {
+            return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
+        }
+
+        $transfer->update([
+            'estado' => 'completado',
+            'qr_token_used' => true,
+        ]);
+
+        $equipo->update([
+            'sede_id' => $transfer->to_sede_id,
+            'empleado_id' => null,
+            'estado' => 'en_almacen',
+        ]);
+
+        try {
+            $destinatarios = User::role(['Administrador', 'Tecnico'])->get();
+            foreach ($destinatarios as $destinatario) {
+                Mail::to($destinatario->email)->send(new EquipoRecibido($equipo, $transfer, auth()->user()));
+            }
+        } catch (\Exception $e) {
+            // La llegada se confirma aunque falle el email
+        }
+
+        return redirect()
+            ->route('equipos.show', $equipo)
+            ->with('success', 'Llegada forzada confirmada manualmente por administrador.');
     }
 }

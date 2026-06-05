@@ -11,10 +11,10 @@
                 </p>
             </div>
 
-            @if($errors->any())
+            @if ($errors->any())
                 <div class="bg-red-100 border border-red-300 text-red-700 px-5 py-4 rounded-xl mb-6">
                     <ul class="list-disc pl-5">
-                        @foreach($errors->all() as $error)
+                        @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
@@ -60,7 +60,7 @@
                     <select name="rol" required
                         class="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
-                        @foreach($roles as $rol)
+                        @foreach ($roles as $rol)
                             <option value="{{ $rol }}" @selected($usuario->hasRole($rol))>
                                 {{ $rol }}
                             </option>
@@ -69,18 +69,16 @@
                     </select>
                 </div>
 
-
-
                 <div>
                     <label class="block font-semibold mb-2">Ubicación</label>
 
-                    <select name="ubicacion"
+                    <select name="sede_id"
                         class="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
 
                         <option value="">Selecciona una ubicación</option>
 
-                        @foreach($ubicaciones as $ubicacion)
-                            <option value="{{ $ubicacion->nombre }}" @selected(old('ubicacion', $usuario->ubicacion) == $ubicacion->nombre)>
+                        @foreach ($ubicaciones as $ubicacion)
+                            <option value="{{ $ubicacion->id }}" @selected(old('sede_id', $usuario->sede_id) == $ubicacion->id)>
                                 {{ $ubicacion->nombre }}
                             </option>
                         @endforeach
@@ -96,7 +94,7 @@
 
                         <option value="">Selecciona un departamento</option>
 
-                        @foreach($departamentos as $departamento)
+                        @foreach ($departamentos as $departamento)
                             <option value="{{ $departamento->nombre }}" @selected(old('departamento', $usuario->departamento) == $departamento->nombre)>
                                 {{ $departamento->nombre }}
                             </option>
@@ -108,11 +106,9 @@
                 <div>
                     <label class="block font-semibold mb-2">Foto de perfil</label>
 
-                    @if($usuario->foto)
-
+                    @if ($usuario->foto)
                         <img src="{{ asset('storage/' . $usuario->foto) }}"
                             class="w-24 h-24 rounded-full object-cover mb-4 border-4 border-slate-200 dark:border-slate-700">
-
                     @endif
 
                     <input type="file" name="foto" accept="image/*"

@@ -15,6 +15,9 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/confirmar-llegada/movil/{token}', [EquipoController::class, 'confirmarLlegadaMovil'])->name('equipos.confirmarLlegada.movil');
+Route::post('/confirmar-llegada/movil/{token}', [EquipoController::class, 'procesarConfirmacionMovil'])->name('equipos.procesarConfirmacion.movil');
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
@@ -22,6 +25,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::middleware('auth')->group(function () {
 
     Route::get('/equipos', [EquipoController::class, 'index'])->name('equipos.index');
+    Route::get('/transfers/{transfer}/estado', [TransferController::class, 'estado'])->name('transfers.estado');
+
 
     Route::middleware('role:Administrador')->group(function () {
 
@@ -43,7 +48,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/informes/equipos/pdf', [InformeController::class, 'exportPdf'])->name('informes.equipos.pdf');
         Route::get('/equipos/{equipo}/export/pdf', [EquipoController::class, 'exportarFichaPdf'])->name('equipos.ficha.pdf');
         Route::get('/equipos/{equipo}/export/excel', [EquipoController::class, 'exportarFichaExcel'])->name('equipos.ficha.excel');
-        Route::get('/equipos/{equipo}/qr', [EquipoController::class, 'descargarQr'])->name('equipos.qr');
     });
 
     Route::middleware('role:Administrador|Tecnico|Sede')->group(function () {
@@ -52,12 +56,13 @@ Route::middleware('auth')->group(function () {
         Route::patch('/transfers/{transfer}/confirmar-envio', [TransferController::class, 'confirmarEnvio'])->name('transfers.confirmarEnvio');
         Route::patch('/equipos/{equipo}/confirmar-llegada', [EquipoController::class, 'confirmarLlegada'])->name('equipos.confirmarLlegada');
         Route::post('/equipos/{equipo}/generar-token-qr', [EquipoController::class, 'generarTokenQr'])->name('equipos.generarTokenQr');
-        Route::get('/confirmar-llegada/movil/{token}', [EquipoController::class, 'confirmarLlegadaMovil'])->name('equipos.confirmarLlegada.movil');
+        Route::get('/equipos/{equipo}/qr', [EquipoController::class, 'descargarQr'])->name('equipos.qr'); // ← añadida aquí
     });
 
     Route::middleware('role:Administrador|Tecnico')->group(function () {
         Route::patch('/transfers/{transfer}/aprobar', [TransferController::class, 'aprobar'])->name('transfers.aprobar');
         Route::patch('/transfers/{transfer}/rechazar', [TransferController::class, 'rechazar'])->name('transfers.rechazar');
+        Route::patch('/equipos/{equipo}/forzar-llegada', [EquipoController::class, 'forzarLlegada'])->name('equipos.forzarLlegada'); // ← añade esto
     });
 
     Route::middleware('role:Administrador|Tecnico|Sede')->group(function () {

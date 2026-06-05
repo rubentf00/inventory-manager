@@ -61,6 +61,20 @@
                                 Confirmar llegada
                             </button>
                         @endif
+
+                        @role('Administrador')
+                            <form id="form-forzar-llegada" action="{{ route('equipos.forzarLlegada', $equipo) }}"
+                                method="POST" class="hidden">
+                                @csrf
+                                @method('PATCH')
+                            </form>
+
+                            <button type="button" onclick="confirmarForzarLlegada()"
+                                class="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition">
+                                <x-heroicon-o-shield-exclamation class="w-5 h-5" />
+                                Forzar llegada
+                            </button>
+                        @endrole
                     @endif
                 @endif
 
@@ -570,6 +584,73 @@
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') cerrarModalLlegada();
             });
+
+            if (!ES_MOVIL && document.getElementById('modal-llegada')) {
+                const TRANSFER_ID =
+                    {{ $equipo->transfers->where('estado', 'aprobado')->sortByDesc('fecha_traspaso')->first()?->id ?? 'null' }};
+
+                if (TRANSFER_ID) {
+                    const intervalo = setInterval(async () => {
+                        try {
+                            const res = await fetch(`/transfers/${TRANSFER_ID}/estado`, {
+                                headers: {
+                                    'Accept': 'application/json'
+                                }
+                            });
+                            const data = await res.json();
+                            if (data.completado) {
+                                clearInterval(intervalo);
+                                window.location.href = "{{ route('equipos.show', $equipo) }}";
+                            }
+                        } catch (e) {}
+                    }, 3000);
+                }
+            }
+
+            function confirmarForzarLlegada() {
+                if (confirm(
+                        '¿Seguro que quieres forzar la llegada?\n\nEsto marcará el traspaso como completado sin verificar el QR físico.'
+                    )) {
+                    if (confirm('Segunda confirmación: ¿confirmas que el equipo ha llegado físicamente a su destino?')) {
+                        document.getElementById('form-forzar-llegada').submit();
+                    }
+                }
+            }
         </script>
+    @endif
+    @if ($equipo->estado == 'en_transito')
+        @php
+            $transferParaPolling = $equipo->transfers
+                ->where('estado', 'aprobado')
+                ->sortByDesc('fecha_traspaso')
+                ->first();
+        @endphp
+
+        @if ($transferParaPolling)
+            <script>
+                (function() {
+                    const ES_MOVIL = /Mobi|Android|iPhone|iPad|iPod|tablet/i.test(navigator.userAgent);
+                    if (ES_MOVIL) return;
+
+                    const TRANSFER_ID = {{ $transferParaPolling->id }};
+                    const REDIRECT_URL = "{{ route('equipos.show', $equipo) }}";
+
+                    const intervalo = setInterval(async () => {
+                        try {
+                            const res = await fetch(`/transfers/${TRANSFER_ID}/estado`, {
+                                headers: {
+                                    'Accept': 'application/json'
+                                }
+                            });
+                            const data = await res.json();
+                            if (data.completado) {
+                                clearInterval(intervalo);
+                                window.location.href = REDIRECT_URL;
+                            }
+                        } catch (e) {}
+                    }, 3000);
+                })();
+            </script>
+        @endif
     @endif
 </x-app-layout>

@@ -14,11 +14,11 @@
                 </p>
             </div>
 
-            @if($errors->any())
+            @if ($errors->any())
                 <div
                     class="bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-5 py-4 rounded-xl mb-6">
                     <ul class="list-disc pl-5">
-                        @foreach($errors->all() as $error)
+                        @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
@@ -64,6 +64,15 @@
 
                     <textarea name="observaciones" rows="4"
                         class="w-full bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">{{ old('observaciones') }}</textarea>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" name="es_tecnica" id="es_tecnica" value="1"
+                        {{ old('es_tecnica') ? 'checked' : '' }}
+                        class="w-5 h-5 rounded border-slate-300 dark:border-slate-600 text-orange-500 focus:ring-orange-500">
+                    <label for="es_tecnica" class="font-semibold text-slate-900 dark:text-white">
+                        Es sede técnica
+                    </label>
                 </div>
 
                 <div class="flex gap-4">

@@ -19,8 +19,8 @@ class SedeController extends Controller
                 ->orWhere('telefono', 'like', "%$buscar%")
                 ->orWhere('observaciones', 'like', "%$buscar%");
         })
-        ->orderBy('nombre')
-        ->get();
+            ->orderBy('nombre')
+            ->get();
 
         return view('sedes.index', compact('sedes', 'buscar'));
     }
@@ -47,6 +47,7 @@ class SedeController extends Controller
             'direccion' => $request->direccion,
             'telefono' => $request->telefono,
             'observaciones' => $request->observaciones,
+            'es_tecnica' => $request->boolean('es_tecnica'),
         ]);
 
         return redirect()
@@ -84,6 +85,7 @@ class SedeController extends Controller
             'direccion' => $request->direccion,
             'telefono' => $request->telefono,
             'observaciones' => $request->observaciones,
+            'es_tecnica' => $request->boolean('es_tecnica'),
         ]);
 
         return redirect()
@@ -97,7 +99,7 @@ class SedeController extends Controller
     public function destroy(Sede $sede)
     {
         $sede->delete();
-        
+
         return redirect()
             ->route('sedes.index')
             ->with('success', 'Sede eliminada correctamente');

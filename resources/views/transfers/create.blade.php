@@ -6,7 +6,11 @@
 
             <div class="mb-10">
                 <h1 class="text-4xl font-bold">
-                    @role('Sede') Solicitar traspaso @else Traspasar equipo @endrole
+                    @role('Sede')
+                        Solicitar traspaso
+                    @else
+                        Traspasar equipo
+                    @endrole
                 </h1>
                 <p class="text-slate-600 dark:text-slate-400 mt-2">
                     @role('Sede')
@@ -14,10 +18,11 @@
                     @else
                         El traspaso se ejecutará de forma inmediata.
                     @endrole
-                </p>      
+                </p>
             </div>
 
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8">
+            <div
+                class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-8">
 
                 <div class="mb-8">
                     <h2 class="text-xl font-bold mb-4 text-slate-900 dark:text-white">
@@ -61,13 +66,16 @@
 
                             <option value="">Selecciona una sede destino</option>
 
-                            @foreach($sedesDestino as $sede)
-                            <option value="{{ $sede->id }}">
-                            {{ $sede->nombre }}
-                            </option>
+                            @foreach ($sedesDestino as $sede)
+                                <option value="{{ $sede->id }}">
+                                    {{ $sede->nombre }}{{ $sede->es_tecnica ? ' ⭐' : '' }}
+                                </option>
                             @endforeach
 
                         </select>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            Las sedes marcadas con ⭐ son de servicio técnico.
+                        </p>
                     </div>
 
                     <div>
@@ -81,7 +89,11 @@
                     <div class="flex gap-4">
                         <button type="submit"
                             class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl transition">
-                            @role('Sede') Enviar solicitud @else Confirmar traspaso @endrole
+                            @role('Sede')
+                                Enviar solicitud
+                            @else
+                                Confirmar traspaso
+                            @endrole
                         </button>
                         <a href="{{ route('equipos.show', $equipo) }}"
                             class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white px-6 py-3 rounded-xl transition">

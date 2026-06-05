@@ -8,7 +8,7 @@
     <li><strong>Número de serie:</strong> {{ $equipo->numero_serie ?? 'Sin indicar' }}</li>
     <li><strong>Sede origen:</strong> {{ $transfer->fromSede->nombre ?? 'Sin sede' }}</li>
     <li><strong>Sede destino:</strong> {{ $transfer->toSede->nombre ?? 'Sin sede' }}</li>
-    <li><strong>Confirmado por:</strong> {{ $confirmadoPor->name }} ({{ $confirmadoPor->email }})</li>
+    <li><strong>Confirmado por:</strong>{{ $confirmadoPor ? $confirmadoPor->name . ' (' . $confirmadoPor->email . ')' : 'Confirmado vía QR móvil' }})</li>
     <li><strong>Fecha:</strong> {{ now()->format('d/m/Y H:i') }}</li>
 
 </ul>

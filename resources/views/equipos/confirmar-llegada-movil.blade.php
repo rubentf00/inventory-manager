@@ -31,10 +31,9 @@
             </p>
         </div>
 
-        <form id="form-confirmar" action="{{ route('equipos.confirmarLlegada', $equipo) }}" method="POST"
+        <form id="form-confirmar" action="{{ route('equipos.procesarConfirmacion.movil', $token) }}" method="POST"
             class="hidden">
             @csrf
-            @method('PATCH')
             <input type="hidden" name="qr_escaneado" id="qr-escaneado-input">
         </form>
 
