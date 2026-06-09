@@ -9,6 +9,7 @@ use App\Models\Categoria;
 use App\Models\Sede;
 use App\Models\Departamento;
 use App\Models\Transfer;
+use App\Models\Incidencia;
 
 class DashboardController extends Controller
 {
@@ -96,6 +97,26 @@ class DashboardController extends Controller
             }
         }
 
+        $contadorIncidencias = 0;
+
+        if (auth()->check()) {
+            $user = auth()->user();
+
+            if ($user->hasRole('Sede')) {
+                $contadorIncidencias = Incidencia::where('sede_id', $user->sede_id)
+                    ->where(function ($q) {
+                        $q->whereIn('estado', Incidencia::$estadosActivos)
+                            ->orWhere(function ($q2) {
+                                $q2->where('estado', 'resuelta')
+                                    ->whereHas('equipo', fn($q3) => $q3->whereIn('estado', ['pendiente_envio_sede', 'en_transito_sede']));
+                            });
+                    })
+                    ->count();
+            } elseif ($user->hasRole('Tecnico') || $user->hasRole('Administrador')) {
+                $contadorIncidencias = Incidencia::where('estado', 'pendiente_revision')->count();
+            }
+        }
+
         return view('dashboard', compact(
             'buscar',
             'equipos',
@@ -103,7 +124,8 @@ class DashboardController extends Controller
             'categorias',
             'sedes',
             'departamentos',
-            'contadorTraspasos'
+            'contadorTraspasos',
+            'contadorIncidencias'
         ));
     }
 }

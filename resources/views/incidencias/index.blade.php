@@ -82,9 +82,9 @@
 
             <section class="flex-1 min-w-0 space-y-12">
 
-                <div>
+                <div class="mb-12">
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                        🔴 Pendientes de revisión
+                        Pendientes de revisión
                         <span class="bg-red-100 text-red-700 text-sm font-semibold px-3 py-1 rounded-full">
                             {{ $pendientesRevision->count() }}
                         </span>
@@ -107,9 +107,9 @@
                     @endif
                 </div>
 
-                <div>
+                <div class="mb-12">
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                        🟠 Aceptadas — pendientes de envío al taller
+                        Aceptadas — pendientes de envío al taller
                         <span class="bg-orange-100 text-orange-700 text-sm font-semibold px-3 py-1 rounded-full">
                             {{ $aceptadas->count() }}
                         </span>
@@ -132,9 +132,9 @@
                     @endif
                 </div>
 
-                <div>
+                <div class="mb-12">
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                        🔵 En tránsito al taller
+                        En tránsito al taller
                         <span class="bg-blue-100 text-blue-700 text-sm font-semibold px-3 py-1 rounded-full">
                             {{ $enTransito->count() }}
                         </span>
@@ -157,9 +157,9 @@
                     @endif
                 </div>
 
-                <div>
+                <div class="mb-12">
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-3">
-                        🟣 En taller / En reparación
+                        En taller / En reparación
                         <span class="bg-purple-100 text-purple-700 text-sm font-semibold px-3 py-1 rounded-full">
                             {{ $enTaller->count() }}
                         </span>
@@ -177,6 +177,31 @@
                         <div class="space-y-4">
                             @foreach ($enTaller as $inc)
                                 @include('incidencias._card', ['inc' => $inc, 'color' => 'purple'])
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="mb-12">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+                        Resueltas — pendientes de retorno
+                        <span class="bg-green-100 text-green-700 text-sm font-semibold px-3 py-1 rounded-full">
+                            {{ $enRetorno->count() }}
+                        </span>
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
+                        Incidencias resueltas. El taller debe enviar el equipo y la sede confirmar la recepción.
+                    </p>
+
+                    @if ($enRetorno->isEmpty())
+                        <div
+                            class="bg-white dark:bg-slate-800 rounded-2xl p-8 text-center text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            No hay equipos pendientes de retorno.
+                        </div>
+                    @else
+                        <div class="space-y-4">
+                            @foreach ($enRetorno as $inc)
+                                @include('incidencias._card', ['inc' => $inc, 'color' => 'green'])
                             @endforeach
                         </div>
                     @endif

@@ -49,17 +49,20 @@
                         <select name="estado"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="">
-                                Todos los
-                                estados</option>
+                                Todos los estados</option>
                             <option value="en_uso" @selected($estado == 'en_uso')>En uso</option>
                             <option value="en_almacen" @selected($estado == 'en_almacen')>En almacén</option>
                             <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
                             <option value="baja" @selected($estado == 'baja')>Baja</option>
                             <option value="en_transito" @selected($estado == 'en_transito')>En tránsito</option>
-                            <option value="pendiente_traspaso" @selected($estado == 'pendiente_traspaso')>Pendiente
-                                traspaso</option>
-                            <option value="pendiente_envio" @selected($estado == 'pendiente_envio')>Pendiente envío
-                            </option>
+                            <option value="pendiente_traspaso" @selected($estado == 'pendiente_traspaso')>Pendiente traspaso</option>
+                            <option value="pendiente_envio" @selected($estado == 'pendiente_envio')>Pendiente envío</option>
+                            <option value="pendiente_revision" @selected($estado == 'pendiente_revision')>Incidencia pendiente</option>
+                            <option value="pendiente_envio_taller" @selected($estado == 'pendiente_envio_taller')>Pendiente envío taller</option>
+                            <option value="en_transito_taller" @selected($estado == 'en_transito_taller')>En tránsito al taller</option>
+                            <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
+                            <option value="pendiente_envio_sede" @selected($estado == 'pendiente_envio_sede')>Pendiente envío sede</option>
+                            <option value="en_transito_sede" @selected($estado == 'en_transito_sede')>En tránsito a sede</option>
                         </select>
                     </div>
 
@@ -192,6 +195,26 @@
                                         @elseif($equipo->estado == 'baja')
                                             <span
                                                 class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Baja</span>
+                                        @elseif($equipo->estado == 'pendiente_revision')
+                                            <span
+                                                class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Incidencia
+                                                pendiente</span>
+                                        @elseif($equipo->estado == 'pendiente_envio_taller')
+                                            <span
+                                                class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Pendiente
+                                                envío taller</span>
+                                        @elseif($equipo->estado == 'en_transito_taller')
+                                            <span
+                                                class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                tránsito al taller</span>
+                                        @elseif($equipo->estado == 'pendiente_envio_sede')
+                                            <span
+                                                class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Pendiente
+                                                envío sede</span>
+                                        @elseif($equipo->estado == 'en_transito_sede')
+                                            <span
+                                                class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                tránsito a sede</span>
                                         @endif
 
                                     </td>
@@ -322,11 +345,64 @@
                                                             Confirmar llegada
                                                         </a>
                                                     @endif
-                                                @elseif($equipo->estado !== 'baja' && $equipo->estado !== 'pendiente_traspaso')
-                                                    <a href="{{ route('transfers.create', $equipo) }}"
-                                                        class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                        Solicitar traspaso
-                                                    </a>
+                                                @elseif(
+                                                    $equipo->estado !== 'baja' &&
+                                                        $equipo->estado !== 'pendiente_traspaso' &&
+                                                        !in_array($equipo->estado, [
+                                                            'pendiente_revision',
+                                                            'pendiente_envio_taller',
+                                                            'en_transito_taller',
+                                                            'en_reparacion',
+                                                            'pendiente_envio_sede',
+                                                            'en_transito_sede',
+                                                        ]))
+                                                    <div class="relative" x-data="{ open: false }">
+                                                        <button @click="open = !open" @click.outside="open = false"
+                                                            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm flex items-center gap-1">
+                                                            Acciones
+                                                            <svg class="w-3 h-3" fill="none" stroke="currentColor"
+                                                                viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    stroke-width="2" d="M19 9l-7 7-7-7" />
+                                                            </svg>
+                                                        </button>
+                                                        <div x-show="open" x-transition
+                                                            class="absolute right-0 mt-1 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg z-50 overflow-hidden">
+                                                            <a href="{{ route('transfers.create', $equipo) }}"
+                                                                class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                                                Solicitar traspaso
+                                                            </a>
+                                                            @if ($equipo->estado === 'en_almacen')
+                                                                <form action="{{ route('equipos.ponerEnUso', $equipo) }}"
+                                                                    method="POST">
+                                                                    @csrf @method('PATCH')
+                                                                    <button type="submit"
+                                                                        class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                                                        Poner en uso
+                                                                    </button>
+                                                                </form>
+                                                            @endif
+                                                            <a href="{{ route('incidencias.create', $equipo) }}"
+                                                                class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                                                                Reportar incidencia
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                @elseif(in_array($equipo->estado, [
+                                                        'pendiente_revision',
+                                                        'pendiente_envio_taller',
+                                                        'en_transito_taller',
+                                                        'en_reparacion',
+                                                        'pendiente_envio_sede',
+                                                        'en_transito_sede',
+                                                    ]))
+                                                    @php $incRef = $equipo->incidenciaAbierta ?? $equipo->ultimaIncidencia; @endphp
+                                                    @if ($incRef)
+                                                        <a href="{{ route('incidencias.show', $incRef) }}"
+                                                            class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-xl text-sm">
+                                                            Ver incidencia
+                                                        </a>
+                                                    @endif
                                                 @endif
                                             @endrole
                                         </div>

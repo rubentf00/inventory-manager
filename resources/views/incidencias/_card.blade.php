@@ -4,6 +4,7 @@
         'orange' => 'border-orange-200 dark:border-orange-700/40',
         'blue' => 'border-blue-200 dark:border-blue-700/40',
         'purple' => 'border-purple-200 dark:border-purple-700/40',
+        'green' => 'border-green-200 dark:border-green-700/40',
     ];
     $border = $borders[$color] ?? 'border-slate-200 dark:border-slate-700';
 @endphp
@@ -110,6 +111,33 @@
                         Resolver / Dar de baja
                     </a>
                 @endrole
+            @endif
+
+            @if ($inc->estado === 'resuelta' && $inc->equipo->estado === 'pendiente_envio_sede')
+                @role('Administrador|Tecnico')
+                    <form action="{{ route('incidencias.confirmarEnvioSede', $inc) }}" method="POST"
+                        onsubmit="return confirm('¿Confirmas que has enviado el equipo de vuelta a la sede?')">
+                        @csrf @method('PATCH')
+                        <button type="submit"
+                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm transition font-semibold">
+                            Enviar a sede
+                        </button>
+                    </form>
+                @endrole
+            @endif
+
+            @if ($inc->estado === 'resuelta' && $inc->equipo->estado === 'en_transito_sede')
+                @if (auth()->user()->hasRole('Administrador') ||
+                        (auth()->user()->hasRole('Sede') && (int) $inc->sede_id === (int) auth()->user()->sede_id))
+                    <form action="{{ route('incidencias.confirmarRecepcionSede', $inc) }}" method="POST"
+                        onsubmit="return confirm('¿Confirmas que has recibido el equipo?')">
+                        @csrf @method('PATCH')
+                        <button type="submit"
+                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm transition font-semibold">
+                            Confirmar recepción
+                        </button>
+                    </form>
+                @endif
             @endif
 
         </div>

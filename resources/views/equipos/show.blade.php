@@ -154,6 +154,7 @@
                                 'pendiente_revision',
                                 'pendiente_envio_taller',
                                 'en_transito_taller',
+                                'en_reparacion',
                             ]))
                             <a href="{{ route('incidencias.create', $equipo) }}"
                                 class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl transition font-semibold">
@@ -165,9 +166,9 @@
 
                 @role('Administrador|Tecnico')
                     @if ($equipo->incidencias->isNotEmpty())
-                        <a href="{{ route('incidencias.index') }}"
+                        <a href="{{ route('incidencias.historial', ['equipo_id' => $equipo->id]) }}"
                             class="bg-yellow-600 hover:bg-yellow-700 text-white px-5 py-3 rounded-xl transition text-sm">
-                            Incidencias ({{ $equipo->incidencias->count() }})
+                            Historial incidencias ({{ $equipo->incidencias->count() }})
                         </a>
                     @endif
                 @endrole
@@ -353,6 +354,18 @@
                             Pendiente de envío
                         @elseif($equipo->estado == 'baja')
                             Baja
+                        @elseif($equipo->estado == 'pendiente_revision')
+                            Incidencia pendiente de revisión
+                        @elseif($equipo->estado == 'pendiente_envio_taller')
+                            Pendiente de envío al taller
+                        @elseif($equipo->estado == 'en_transito_taller')
+                            En tránsito al taller
+                        @elseif($equipo->estado == 'en_reparacion')
+                            En reparación
+                        @elseif($equipo->estado == 'pendiente_envio_sede')
+                            Reparado — pendiente de envío a sede
+                        @elseif($equipo->estado == 'en_transito_sede')
+                            En tránsito de vuelta a sede
                         @endif
                     </td>
                 </tr>

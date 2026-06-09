@@ -13,7 +13,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IncidenciaController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
 Route::get('/confirmar-llegada/movil/{token}', [EquipoController::class, 'confirmarLlegadaMovil'])
@@ -106,6 +106,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/transfers/historial', [TransferController::class, 'historialGeneral'])
             ->name('transfers.historial.general');
+
+        Route::patch('/equipos/{equipo}/poner-en-uso', [EquipoController::class, 'ponerEnUso'])
+            ->name('equipos.ponerEnUso');
     });
 
     Route::middleware('role:Administrador|Tecnico|Sede')->group(function () {
@@ -124,6 +127,12 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/equipos/{equipo}/incidencia', [IncidenciaController::class, 'store'])
             ->name('incidencias.store');
+
+        Route::patch('/incidencias/{incidencia}/confirmar-envio-sede', [IncidenciaController::class, 'confirmarEnvioSede'])
+            ->name('incidencias.confirmarEnvioSede');
+
+        Route::patch('/incidencias/{incidencia}/confirmar-recepcion-sede', [IncidenciaController::class, 'confirmarRecepcionSede'])
+            ->name('incidencias.confirmarRecepcionSede');
     });
 
     Route::middleware('role:Administrador|Sede')->group(function () {

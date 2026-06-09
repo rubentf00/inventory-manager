@@ -189,11 +189,11 @@
         </div>
 
         <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">
-            Mis incidencias
+            Gestión de incidencias
         </h3>
 
         <p class="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-            Reporta fallos técnicos y consulta el estado de tus incidencias.
+            Supervisa y gestiona todas las incidencias del sistema.
         </p>
 
         <span class="text-red-600 dark:text-red-400 font-semibold">
@@ -213,7 +213,7 @@
         </h2>
 
         <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Consulta el historial de incidencias relacionadas con tu sede.
+            Consulta el historial completo de incidencias del sistema.
         </p>
 
         <div class="mt-6 text-sm font-semibold text-yellow-600">

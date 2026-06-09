@@ -17,7 +17,6 @@ class Incidencia extends Model
         'pendiente_revision',
         'aceptada',
         'en_transito_taller',
-        'en_taller',
         'en_reparacion',
     ];
 

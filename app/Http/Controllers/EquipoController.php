@@ -53,7 +53,7 @@ class EquipoController extends Controller
         }
 
         $equipos = $query
-            ->with(['sede', 'transfers'])
+            ->with(['sede', 'transfers', 'incidenciaAbierta', 'ultimaIncidencia'])
             ->when($buscar, function ($query, $buscar) {
                 $query->where(function ($q) use ($buscar) {
                     $q->where('etiqueta', 'like', '%' . $buscar . '%')
@@ -726,4 +726,22 @@ class EquipoController extends Controller
             ->route('equipos.show', $equipo)
             ->with('success', 'Llegada forzada confirmada manualmente por administrador.');
     }
+
+    public function ponerEnUso(Equipo $equipo)
+    {
+        $user = auth()->user();
+
+        if ($user->hasRole('Sede') && (int) $equipo->sede_id !== (int) $user->sede_id) {
+            abort(403);
+        }
+
+        if ($equipo->estado !== 'en_almacen') {
+            return back()->with('error', 'El equipo no está en almacén.');
+        }
+
+        $equipo->update(['estado' => 'en_uso']);
+
+        return back()->with('success', 'Equipo marcado como en uso.');
+    }
+
 }

@@ -66,11 +66,17 @@ class Equipo extends Model
     {
         return $this->hasMany(Incidencia::class);
     }
-    
+
     public function incidenciaAbierta()
     {
         return $this->hasOne(Incidencia::class)
             ->whereIn('estado', Incidencia::$estadosActivos)
             ->latest();
     }
+
+    public function ultimaIncidencia()
+    {
+        return $this->hasOne(Incidencia::class)->latest();
+    }
+
 }

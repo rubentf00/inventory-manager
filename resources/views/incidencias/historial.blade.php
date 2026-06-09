@@ -94,8 +94,6 @@
                                 <th class="px-3 py-3 text-left">Tipo</th>
                                 <th class="px-3 py-3 text-left">Estado</th>
                                 <th class="px-3 py-3 text-left">Reportado por</th>
-                                <th class="px-3 py-3 text-left">Técnico</th>
-                                <th class="px-3 py-3 text-left">Respuesta</th>
                                 <th class="px-3 py-3 text-left">Fecha</th>
                                 <th class="px-3 py-3 text-left">Acción</th>
                             </tr>
@@ -114,14 +112,6 @@
                                         @else
                                             <span class="text-slate-400">Eliminado</span>
                                         @endif
-                                    </td>
-
-                                    <td class="px-3 py-3 text-slate-700 dark:text-slate-300">
-                                        {{ $inc->sede->nombre ?? '—' }}
-                                    </td>
-
-                                    <td class="px-3 py-3 text-slate-700 dark:text-slate-300">
-                                        {{ $inc->etiquetaTipo() }}
                                     </td>
 
                                     <td class="px-3 py-3">
@@ -162,21 +152,26 @@
 
                                     <td class="px-3 py-3">
                                         <a href="{{ route('incidencias.show', $inc) }}"
-                                            class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded-lg text-xs transition">
-                                            Ver
+                                            class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">
+                                            Ver ficha →
                                         </a>
                                     </td>
 
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="p-8 text-center text-slate-500 dark:text-slate-400">
+                                    <td colspan="7" class="p-8 text-center text-slate-500 dark:text-slate-400">
                                         No hay incidencias registradas con esos filtros.
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
+                    @if ($incidencias->hasPages())
+                        <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-700">
+                            {{ $incidencias->withQueryString()->links() }}
+                        </div>
+                    @endif
                 </div>
             </section>
 

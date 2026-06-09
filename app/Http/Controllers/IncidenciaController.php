@@ -12,9 +12,9 @@ class IncidenciaController extends Controller
 
     public function index(Request $request)
     {
-        $user   = auth()->user();
+        $user = auth()->user();
         $sedeId = $request->input('sede_id');
-        $tipo   = $request->input('tipo');
+        $tipo = $request->input('tipo');
 
         $base = Incidencia::with(['equipo', 'sede', 'usuario', 'tecnico'])
             ->whereIn('estado', Incidencia::$estadosActivos);
@@ -49,11 +49,35 @@ class IncidenciaController extends Controller
 
         $sedes = Sede::orderBy('nombre')->get();
 
+        $enRetorno = Incidencia::with(['equipo', 'sede', 'usuario', 'tecnico'])
+            ->where('estado', 'resuelta')
+            ->whereHas('equipo', function ($q) {
+                $q->whereIn('estado', ['pendiente_envio_sede', 'en_transito_sede']);
+            })
+            ->whereIn('id', function ($sub) {
+                $sub->selectRaw('MAX(id)')
+                    ->from('incidencias')
+                    ->where('estado', 'resuelta')
+                    ->groupBy('equipo_id');
+            })
+            ->when($user->hasRole('Sede'), function ($q) use ($user) {
+                $q->where('sede_id', $user->sede_id);
+            })
+            ->when($user->hasRole('Administrador') && $sedeId, function ($q) use ($sedeId) {
+                $q->where('sede_id', $sedeId);
+            })
+            ->when($tipo, function ($q) use ($tipo) {
+                $q->where('tipo', $tipo);
+            })
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
         return view('incidencias.index', compact(
             'pendientesRevision',
             'aceptadas',
             'enTransito',
             'enTaller',
+            'enRetorno',
             'sedes',
             'sedeId',
             'tipo'
@@ -62,12 +86,17 @@ class IncidenciaController extends Controller
 
     public function historial(Request $request)
     {
-        $user   = auth()->user();
+        $user = auth()->user();
         $sedeId = $request->input('sede_id');
         $estado = $request->input('estado');
-        $tipo   = $request->input('tipo');
+        $tipo = $request->input('tipo');
+        $equipoId = $request->input('equipo_id');
 
         $query = Incidencia::with(['equipo', 'sede', 'usuario', 'tecnico']);
+
+        if ($equipoId) {
+            $query->where('equipo_id', $equipoId);
+        }
 
         if ($user->hasRole('Sede')) {
             $query->where('sede_id', $user->sede_id);
@@ -83,8 +112,8 @@ class IncidenciaController extends Controller
             $query->where('tipo', $tipo);
         }
 
-        $incidencias = $query->orderBy('created_at', 'desc')->get();
-        $sedes       = Sede::orderBy('nombre')->get();
+        $incidencias = $query->orderBy('created_at', 'desc')->paginate(20);
+        $sedes = Sede::orderBy('nombre')->get();
 
         return view('incidencias.historial', compact(
             'incidencias',
@@ -109,8 +138,15 @@ class IncidenciaController extends Controller
                 ->with('error', 'Este equipo ya tiene una incidencia activa.');
         }
 
-        $bloqueados = ['baja', 'pendiente_traspaso', 'pendiente_envio', 'en_transito',
-                       'pendiente_revision', 'pendiente_envio_taller', 'en_transito_taller'];
+        $bloqueados = [
+            'baja',
+            'pendiente_traspaso',
+            'pendiente_envio',
+            'en_transito',
+            'pendiente_revision',
+            'pendiente_envio_taller',
+            'en_transito_taller'
+        ];
 
         if (in_array($equipo->estado, $bloqueados)) {
             return redirect()
@@ -137,25 +173,32 @@ class IncidenciaController extends Controller
                 ->with('error', 'Este equipo ya tiene una incidencia activa.');
         }
 
-        $bloqueados = ['baja', 'pendiente_traspaso', 'pendiente_envio', 'en_transito',
-                       'pendiente_revision', 'pendiente_envio_taller', 'en_transito_taller'];
+        $bloqueados = [
+            'baja',
+            'pendiente_traspaso',
+            'pendiente_envio',
+            'en_transito',
+            'pendiente_revision',
+            'pendiente_envio_taller',
+            'en_transito_taller'
+        ];
 
         if (in_array($equipo->estado, $bloqueados)) {
             abort(403);
         }
 
         $request->validate([
-            'tipo'       => 'required|in:fallo_tecnico,danado,no_enciende,otro',
+            'tipo' => 'required|in:fallo_tecnico,danado,no_enciende,otro',
             'descripcion' => 'required|string|max:2000',
         ]);
 
         Incidencia::create([
-            'equipo_id'  => $equipo->id,
-            'sede_id'    => $equipo->sede_id,
-            'user_id'    => $user->id,
-            'tipo'       => $request->tipo,
+            'equipo_id' => $equipo->id,
+            'sede_id' => $equipo->sede_id,
+            'user_id' => $user->id,
+            'tipo' => $request->tipo,
             'descripcion' => $request->descripcion,
-            'estado'     => 'pendiente_revision',
+            'estado' => 'pendiente_revision',
         ]);
 
         $equipo->update(['estado' => 'pendiente_revision']);
@@ -191,8 +234,8 @@ class IncidenciaController extends Controller
         ]);
 
         $incidencia->update([
-            'estado'            => 'aceptada',
-            'tecnico_id'        => $incidencia->tecnico_id ?? auth()->id(),
+            'estado' => 'aceptada',
+            'tecnico_id' => $incidencia->tecnico_id ?? auth()->id(),
             'respuesta_tecnico' => $request->respuesta_tecnico,
         ]);
 
@@ -216,8 +259,8 @@ class IncidenciaController extends Controller
         ]);
 
         $incidencia->update([
-            'estado'            => 'rechazada',
-            'tecnico_id'        => $incidencia->tecnico_id ?? auth()->id(),
+            'estado' => 'rechazada',
+            'tecnico_id' => $incidencia->tecnico_id ?? auth()->id(),
             'respuesta_tecnico' => $request->respuesta_tecnico,
         ]);
 
@@ -260,8 +303,8 @@ class IncidenciaController extends Controller
         }
 
         $incidencia->update([
-            'estado'                 => 'en_taller',
-            'tecnico_id'             => $incidencia->tecnico_id ?? auth()->id(),
+            'estado' => 'en_reparacion',
+            'tecnico_id' => $incidencia->tecnico_id ?? auth()->id(),
             'fecha_recepcion_taller' => now(),
         ]);
 
@@ -285,15 +328,13 @@ class IncidenciaController extends Controller
         ]);
 
         $incidencia->update([
-            'estado'            => 'resuelta',
+            'estado' => 'resuelta',
             'respuesta_tecnico' => $request->respuesta_tecnico,
-            'fecha_resolucion'  => now(),
+            'fecha_resolucion' => now(),
         ]);
 
         $equipo = $incidencia->equipo;
-        $equipo->update([
-            'estado' => $equipo->empleado_id ? 'en_uso' : 'en_almacen',
-        ]);
+        $equipo->update(['estado' => 'pendiente_envio_sede']);
 
         return redirect()
             ->route('incidencias.show', $incidencia)
@@ -313,9 +354,9 @@ class IncidenciaController extends Controller
         ]);
 
         $incidencia->update([
-            'estado'            => 'baja',
+            'estado' => 'baja',
             'respuesta_tecnico' => $request->respuesta_tecnico,
-            'fecha_resolucion'  => now(),
+            'fecha_resolucion' => now(),
         ]);
 
         $incidencia->equipo->update(['estado' => 'baja']);
@@ -331,5 +372,39 @@ class IncidenciaController extends Controller
         if (!$user->hasRole('Administrador') && !$user->hasRole('Tecnico')) {
             abort(403);
         }
+    }
+
+    public function confirmarEnvioSede(Incidencia $incidencia)
+    {
+        $this->requireTecnicoOAdmin();
+
+        if ($incidencia->equipo->estado !== 'pendiente_envio_sede') {
+            return back()->with('error', 'El equipo no está pendiente de envío a la sede.');
+        }
+
+        $incidencia->equipo->update(['estado' => 'en_transito_sede']);
+
+        return redirect()
+            ->route('incidencias.show', $incidencia)
+            ->with('success', 'Envío a la sede confirmado.');
+    }
+
+    public function confirmarRecepcionSede(Incidencia $incidencia)
+    {
+        $user = auth()->user();
+
+        if ($user->hasRole('Sede') && (int) $incidencia->sede_id !== (int) $user->sede_id) {
+            abort(403);
+        }
+
+        if ($incidencia->equipo->estado !== 'en_transito_sede') {
+            return back()->with('error', 'El equipo no está en tránsito hacia la sede.');
+        }
+
+        $incidencia->equipo->update(['estado' => 'en_almacen']);
+
+        return redirect()
+            ->route('incidencias.show', $incidencia)
+            ->with('success', 'Recepción confirmada. El equipo está de vuelta en almacén.');
     }
 }
