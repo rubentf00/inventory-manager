@@ -246,51 +246,55 @@
                                                     Editar
                                                 </a>
 
-                                                @if (!in_array($equipo->estado, ['pendiente_traspaso', 'pendiente_envio', 'en_transito', 'baja']))
-                                                    <a href="{{ route('transfers.create', $equipo) }}"
-                                                        class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                        Traspasar
-                                                    </a>
-                                                @endif
-
-                                                @if ($equipo->estado === 'pendiente_envio')
-                                                    @php
-                                                        $tPendEnvio = $equipo->transfers
-                                                            ->where('estado', 'aprobado')
-                                                            ->where('from_sede_id', auth()->user()->sede_id)
-                                                            ->sortByDesc('fecha_traspaso')
-                                                            ->first();
-                                                    @endphp
-                                                    @if ($tPendEnvio)
-                                                        <form
-                                                            action="{{ route('transfers.confirmarEnvio', $tPendEnvio) }}"
-                                                            method="POST"
-                                                            onsubmit="return confirm('¿Confirmas que has enviado el equipo?');">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <button type="submit"
-                                                                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                                Confirmar envío
-                                                            </button>
-                                                        </form>
-                                                    @endif
-                                                @endif
-
-                                                @if ($equipo->estado === 'en_transito')
-                                                    @php
-                                                        $tActivo = $equipo->transfers
-                                                            ->where('estado', 'aprobado')
-                                                            ->where('to_sede_id', auth()->user()->sede_id)
-                                                            ->sortByDesc('fecha_traspaso')
-                                                            ->first();
-                                                    @endphp
-                                                    @if ($tActivo)
-                                                        <a href="{{ route('equipos.show', $equipo) }}"
-                                                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                            Ver ficha
+                                                @role('Administrador')
+                                                    @if (!in_array($equipo->estado, ['pendiente_traspaso', 'pendiente_envio', 'en_transito', 'baja']))
+                                                        <a href="{{ route('transfers.create', $equipo) }}"
+                                                            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                            Traspasar
                                                         </a>
                                                     @endif
-                                                @endif
+                                                @endrole
+
+                                                @role('Administrador')
+                                                    @if ($equipo->estado === 'pendiente_envio')
+                                                        @php
+                                                            $tPendEnvio = $equipo->transfers
+                                                                ->where('estado', 'aprobado')
+                                                                ->where('from_sede_id', auth()->user()->sede_id)
+                                                                ->sortByDesc('fecha_traspaso')
+                                                                ->first();
+                                                        @endphp
+                                                        @if ($tPendEnvio)
+                                                            <form
+                                                                action="{{ route('transfers.confirmarEnvio', $tPendEnvio) }}"
+                                                                method="POST"
+                                                                onsubmit="return confirm('¿Confirmas que has enviado el equipo?');">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <button type="submit"
+                                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                                    Confirmar envío
+                                                                </button>
+                                                            </form>
+                                                        @endif
+                                                    @endif
+
+                                                    @if ($equipo->estado === 'en_transito')
+                                                        @php
+                                                            $tActivo = $equipo->transfers
+                                                                ->where('estado', 'aprobado')
+                                                                ->where('to_sede_id', auth()->user()->sede_id)
+                                                                ->sortByDesc('fecha_traspaso')
+                                                                ->first();
+                                                        @endphp
+                                                        @if ($tActivo)
+                                                            <a href="{{ route('equipos.show', $equipo) }}"
+                                                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
+                                                                Ver ficha
+                                                            </a>
+                                                        @endif
+                                                    @endif
+                                                @endrole
 
 
                                                 @if ($equipo->estado != 'baja')
