@@ -137,7 +137,15 @@
                                             </p>
                                         </div>
 
-                                        @if (!$esSede)
+                                        @php
+                                            $puedeAprobarORechazar =
+                                                $transfer->estado === 'pendiente' &&
+                                                (auth()->user()->hasRole('Administrador') ||
+                                                    (auth()->user()->hasRole('Sede') &&
+                                                        (int) $transfer->to_sede_id === (int) auth()->user()->sede_id));
+                                        @endphp
+
+                                        @if ($puedeAprobarORechazar)
                                             <div class="flex gap-3">
                                                 <form action="{{ route('transfers.aprobar', $transfer) }}"
                                                     method="POST">
@@ -165,7 +173,7 @@
                                         @else
                                             <span
                                                 class="bg-yellow-100 text-yellow-700 text-sm font-semibold px-4 py-2 rounded-xl">
-                                                Pendiente de aprobación del técnico
+                                                Pendiente de aprobación de la sede destino
                                             </span>
                                         @endif
 

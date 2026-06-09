@@ -121,28 +121,29 @@ class TransferController extends Controller
 
     public function aprobar(Transfer $transfer)
     {
+        $user = auth()->user();
 
-        $this->autorizarTransferTecnico($transfer);
+        if ($user->hasRole('Tecnico')) {
+            abort(403);
+        }
+
+        if ($user->hasRole('Sede') && (int) $transfer->to_sede_id !== (int) $user->sede_id) {
+            abort(403);
+        }
+
         if ($transfer->estado !== 'pendiente') {
             return back()->with('error', 'Este traspaso ya fue procesado.');
         }
 
-        $equipo = $transfer->equipo;
+        $transfer->update(['estado' => 'aprobado']);
 
-        $transfer->update([
-            'estado' => 'aprobado',
-        ]);
-
-        $equipo->update([
-            'estado' => 'pendiente_envio',
-        ]);
+        $transfer->equipo->update(['estado' => 'pendiente_envio']);
 
         return back()->with('success', 'Traspaso aprobado. El equipo aparece ahora como pendiente de envío.');
     }
 
     public function confirmarEnvio(Transfer $transfer)
     {
-        $this->autorizarTransferTecnico($transfer);
         if ($transfer->estado !== 'aprobado') {
             return back()->with('error', 'Este traspaso todavía no está aprobado.');
         }
@@ -151,13 +152,6 @@ class TransferController extends Controller
 
         if ($equipo->estado !== 'pendiente_envio') {
             return back()->with('error', 'Este equipo no está pendiente de envío.');
-        }
-
-        if (auth()->user()->hasRole('Tecnico')) {
-            $sedeOrigen = Sede::find($transfer->from_sede_id);
-            if (!$sedeOrigen || !$sedeOrigen->es_tecnica) {
-                abort(403);
-            }
         }
 
         if (
@@ -176,7 +170,16 @@ class TransferController extends Controller
 
     public function rechazar(Transfer $transfer)
     {
-        $this->autorizarTransferTecnico($transfer);
+        $user = auth()->user();
+
+        if ($user->hasRole('Tecnico')) {
+            abort(403);
+        }
+
+        if ($user->hasRole('Sede') && (int) $transfer->to_sede_id !== (int) $user->sede_id) {
+            abort(403);
+        }
+
         if ($transfer->estado !== 'pendiente') {
             return back()->with('error', 'Este traspaso ya fue procesado.');
         }
@@ -205,15 +208,12 @@ class TransferController extends Controller
             ->where('estado', 'pendiente');
 
         if ($esSede) {
-            $pendientesQuery->where('from_sede_id', $sedeId);
-        }
-
-        if ($esTecnico) {
             $pendientesQuery->where(function ($q) use ($sedeId) {
                 $q->where('from_sede_id', $sedeId)
                     ->orWhere('to_sede_id', $sedeId);
             });
         }
+
 
         if ($esAdmin && $fromSedeId) {
             $pendientesQuery->where('from_sede_id', $fromSedeId);
@@ -232,13 +232,6 @@ class TransferController extends Controller
             });
 
         if ($esSede) {
-            $pendientesEnvioQuery->where(function ($q) use ($sedeId) {
-                $q->where('from_sede_id', $sedeId)
-                    ->orWhere('to_sede_id', $sedeId);
-            });
-        }
-
-        if ($esTecnico) {
             $pendientesEnvioQuery->where(function ($q) use ($sedeId) {
                 $q->where('from_sede_id', $sedeId)
                     ->orWhere('to_sede_id', $sedeId);
@@ -268,13 +261,6 @@ class TransferController extends Controller
             });
         }
 
-        if ($esTecnico) {
-            $enTransitoQuery->where(function ($q) use ($sedeId) {
-                $q->where('from_sede_id', $sedeId)
-                    ->orWhere('to_sede_id', $sedeId);
-            });
-        }
-
         if ($esAdmin && $fromSedeId) {
             $enTransitoQuery->where('from_sede_id', $fromSedeId);
         }
@@ -292,6 +278,7 @@ class TransferController extends Controller
             'pendientesEnvio',
             'enTransito',
             'esSede',
+            'esAdmin',
             'sedes',
             'fromSedeId',
             'toSedeId'
@@ -323,14 +310,6 @@ class TransferController extends Controller
             });
         }
 
-        if ($user->hasRole('Tecnico')) {
-            $sedeTecnicaId = $user->sede_id;
-            $query->where(function ($q) use ($sedeTecnicaId) {
-                $q->where('from_sede_id', $sedeTecnicaId)
-                    ->orWhere('to_sede_id', $sedeTecnicaId);
-            });
-        }
-
         if ($user->hasRole('Administrador')) {
             $query->when($fromSedeId, function ($q) use ($fromSedeId) {
                 $q->where('from_sede_id', $fromSedeId);
@@ -357,21 +336,4 @@ class TransferController extends Controller
             'estado'
         ));
     }
-
-    private function autorizarTransferTecnico(Transfer $transfer): void
-    {
-        $user = auth()->user();
-
-        if (!$user->hasRole('Tecnico')) {
-            return;
-        }
-
-        if (
-            (int) $transfer->from_sede_id !== (int) $user->sede_id &&
-            (int) $transfer->to_sede_id !== (int) $user->sede_id
-        ) {
-            abort(403);
-        }
-    }
-
 }

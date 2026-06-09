@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-public-layout>
     <div class="max-w-lg mx-auto p-6">
 
         <div class="mb-6">
@@ -74,4 +74,4 @@
         });
     </script>
 
-</x-app-layout>
+</x-public-layout>

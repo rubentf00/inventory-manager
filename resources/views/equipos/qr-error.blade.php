@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-public-layout>
     <div class="max-w-lg mx-auto p-8 text-center">
 
         <div class="bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-6 py-8 rounded-2xl">
@@ -8,4 +8,4 @@
         </div>
 
     </div>
-</x-app-layout>
+</x-public-layout>

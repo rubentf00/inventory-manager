@@ -2,7 +2,7 @@
 
     <div class="max-w-7xl mx-auto p-8">
 
-        <div class="flex justify-between items-center mb-10">
+        <div class="flex justify-between items-center mb-6">
 
             <div>
                 <h1 class="text-4xl font-bold text-slate-900 dark:text-white">Gestión de equipos</h1>
@@ -10,15 +10,9 @@
             </div>
 
             <div class="flex items-center gap-4">
-                @if (session('success'))
-                    <div class="bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-xl mt-6">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
                 <a href="{{ route('dashboard') }}"
-                    class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white px-5 py-3 rounded-xl transition">
-                    Volver a la página principal
+                    class="bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-300 px-5 py-4 rounded-xl">
+                    Volver al panel
                 </a>
 
                 @role('Administrador|Tecnico')
@@ -29,6 +23,13 @@
             </div>
 
         </div>
+
+        @if (session('success'))
+            <div
+                class="bg-green-100 dark:bg-green-900/40 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-300 px-5 py-4 rounded-xl mb-6">
+                {{ session('success') }}
+            </div>
+        @endif
 
         <div class="flex gap-6 items-start">
             <aside
@@ -48,21 +49,31 @@
                             class="block font-semibold text-center mb-3 text-slate-700 dark:text-slate-300">Estado</label>
                         <select name="estado"
                             class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
-                            <option class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white" value="">
-                                Todos los estados</option>
-                            <option value="en_uso" @selected($estado == 'en_uso')>En uso</option>
-                            <option value="en_almacen" @selected($estado == 'en_almacen')>En almacén</option>
-                            <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
-                            <option value="baja" @selected($estado == 'baja')>Baja</option>
-                            <option value="en_transito" @selected($estado == 'en_transito')>En tránsito</option>
-                            <option value="pendiente_traspaso" @selected($estado == 'pendiente_traspaso')>Pendiente traspaso</option>
-                            <option value="pendiente_envio" @selected($estado == 'pendiente_envio')>Pendiente envío</option>
-                            <option value="pendiente_revision" @selected($estado == 'pendiente_revision')>Incidencia pendiente</option>
-                            <option value="pendiente_envio_taller" @selected($estado == 'pendiente_envio_taller')>Pendiente envío taller</option>
-                            <option value="en_transito_taller" @selected($estado == 'en_transito_taller')>En tránsito al taller</option>
-                            <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
-                            <option value="pendiente_envio_sede" @selected($estado == 'pendiente_envio_sede')>Pendiente envío sede</option>
-                            <option value="en_transito_sede" @selected($estado == 'en_transito_sede')>En tránsito a sede</option>
+                            <option value="">Todos los estados</option>
+                            <optgroup label="General">
+                                <option value="en_uso" @selected($estado == 'en_uso')>En uso</option>
+                                <option value="en_almacen" @selected($estado == 'en_almacen')>En almacén</option>
+                                <option value="baja" @selected($estado == 'baja')>Baja</option>
+                            </optgroup>
+                            <optgroup label="Traspasos">
+                                <option value="pendiente_traspaso" @selected($estado == 'pendiente_traspaso')>Pendiente traspaso
+                                </option>
+                                <option value="pendiente_envio" @selected($estado == 'pendiente_envio')>Pendiente envío</option>
+                                <option value="en_transito" @selected($estado == 'en_transito')>En tránsito</option>
+                            </optgroup>
+                            <optgroup label="Incidencias">
+                                <option value="pendiente_revision" @selected($estado == 'pendiente_revision')>Incidencia pendiente
+                                </option>
+                                <option value="pendiente_envio_taller" @selected($estado == 'pendiente_envio_taller')>Pendiente envío
+                                    taller</option>
+                                <option value="en_transito_taller" @selected($estado == 'en_transito_taller')>En tránsito al taller
+                                </option>
+                                <option value="en_reparacion" @selected($estado == 'en_reparacion')>En reparación</option>
+                                <option value="pendiente_envio_sede" @selected($estado == 'pendiente_envio_sede')>Pendiente envío sede
+                                </option>
+                                <option value="en_transito_sede" @selected($estado == 'en_transito_sede')>En tránsito a sede
+                                </option>
+                            </optgroup>
                         </select>
                     </div>
 
@@ -209,11 +220,11 @@
                                                 tránsito al taller</span>
                                         @elseif($equipo->estado == 'pendiente_envio_sede')
                                             <span
-                                                class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Pendiente
+                                                class="bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">Pendiente
                                                 envío sede</span>
                                         @elseif($equipo->estado == 'en_transito_sede')
                                             <span
-                                                class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
+                                                class="bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-sm font-semibold whitespace-nowrap">En
                                                 tránsito a sede</span>
                                         @endif
 
@@ -251,7 +262,8 @@
                                                             ->first();
                                                     @endphp
                                                     @if ($tPendEnvio)
-                                                        <form action="{{ route('transfers.confirmarEnvio', $tPendEnvio) }}"
+                                                        <form
+                                                            action="{{ route('transfers.confirmarEnvio', $tPendEnvio) }}"
                                                             method="POST"
                                                             onsubmit="return confirm('¿Confirmas que has enviado el equipo?');">
                                                             @csrf
@@ -275,7 +287,7 @@
                                                     @if ($tActivo)
                                                         <a href="{{ route('equipos.show', $equipo) }}"
                                                             class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm">
-                                                            Confirmar llegada
+                                                            Ver ficha
                                                         </a>
                                                     @endif
                                                 @endif
@@ -402,6 +414,11 @@
                                                             class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-xl text-sm">
                                                             Ver incidencia
                                                         </a>
+                                                    @else
+                                                        <span
+                                                            class="bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 px-4 py-2 rounded-xl text-sm">
+                                                            En gestión técnica
+                                                        </span>
                                                     @endif
                                                 @endif
                                             @endrole
@@ -423,6 +440,10 @@
                         </tbody>
 
                     </table>
+
+                    <div class="p-4 border-t border-slate-200 dark:border-slate-700">
+                        {{ $equipos->withQueryString()->links() }}
+                    </div>
 
                 </div>
 

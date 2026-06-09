@@ -28,7 +28,7 @@
         </h2>
 
         <p class="text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-            Crear, editar y borrar equipos del inventario.
+            Crear, editar y gestionar equipos del inventario.
         </p>
 
         <div class="mt-6 text-sm font-semibold text-indigo-600">

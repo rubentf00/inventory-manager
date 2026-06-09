@@ -17,6 +17,10 @@
                 class="bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white px-5 py-3 rounded-xl transition text-sm">
                 Volver a incidencias
             </a>
+            <a href="{{ route('equipos.show', $incidencia->equipo) }}"
+                class="bg-slate-700 hover:bg-slate-600 text-white px-5 py-3 rounded-xl transition text-sm">
+                Ver equipo
+            </a>
         </div>
 
         @foreach (['success', 'error'] as $msg)
@@ -131,7 +135,7 @@
                                 placeholder="Comentario opcional al aceptar..."></textarea>
                             <button type="submit"
                                 class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold transition">
-                                ✔ Aceptar incidencia
+                                <x-heroicon-o-check class="w-4 h-4 inline-block mr-1" /> Aceptar incidencia
                             </button>
                         </form>
 
@@ -144,7 +148,7 @@
                                 placeholder="Motivo del rechazo (obligatorio)..."></textarea>
                             <button type="submit" onclick="return confirm('¿Seguro que quieres rechazar esta incidencia?')"
                                 class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-semibold transition">
-                                ✖ Rechazar incidencia
+                                <x-heroicon-o-x-mark class="w-4 h-4 inline-block mr-1" /> Rechazar incidencia
                             </button>
                         </form>
                     </div>
@@ -216,7 +220,7 @@
                             <button type="submit"
                                 onclick="return confirm('¿Marcar como resuelta? El equipo volverá a su estado de uso.')"
                                 class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold transition">
-                                ✔ Marcar como resuelta / reparada
+                                <x-heroicon-o-check class="w-4 h-4 inline-block mr-1" /> Marcar como resuelta / reparada
                             </button>
                         </form>
 
@@ -230,7 +234,7 @@
                             <button type="submit"
                                 onclick="return confirm('⚠ Esta acción dará de baja el equipo permanentemente. ¿Continuar?')"
                                 class="bg-red-700 hover:bg-red-800 text-white px-6 py-3 rounded-xl font-semibold transition">
-                                ✖ Dar de baja el equipo
+                                <x-heroicon-o-x-mark class="w-4 h-4 inline-block mr-1" /> Dar de baja el equipo
                             </button>
                         </form>
                     </div>

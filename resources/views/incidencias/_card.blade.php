@@ -44,10 +44,17 @@
             </div>
 
             @if ($inc->descripcion)
-                <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 italic truncate max-w-xl"
-                    title="{{ $inc->descripcion }}">
-                    "{{ $inc->descripcion }}"
-                </p>
+                <div x-data="{ expanded: false }">
+                    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 italic"
+                        x-bind:class="expanded ? '' : 'line-clamp-1'">
+                        "{{ $inc->descripcion }}"
+                    </p>
+                    @if (strlen($inc->descripcion) > 80)
+                        <button @click="expanded = !expanded" class="text-xs text-blue-500 hover:underline mt-1"
+                            x-text="expanded ? 'Leer menos' : 'Leer más'">
+                        </button>
+                    @endif
+                </div>
             @endif
         </div>
 

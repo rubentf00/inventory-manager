@@ -39,12 +39,6 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/equipos/{equipo}/forzar-llegada', [EquipoController::class, 'forzarLlegada'])
             ->name('equipos.forzarLlegada');
-
-        Route::patch('/transfers/{transfer}/aprobar', [TransferController::class, 'aprobar'])
-            ->name('transfers.aprobar');
-
-        Route::patch('/transfers/{transfer}/rechazar', [TransferController::class, 'rechazar'])
-            ->name('transfers.rechazar');
     });
 
     Route::middleware('role:Administrador|Tecnico')->group(function () {
@@ -85,6 +79,12 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/equipos/{equipo}/transfer', [TransferController::class, 'store'])
             ->name('transfers.store');
+
+        Route::patch('/transfers/{transfer}/aprobar', [TransferController::class, 'aprobar'])
+            ->name('transfers.aprobar');
+
+        Route::patch('/transfers/{transfer}/rechazar', [TransferController::class, 'rechazar'])
+            ->name('transfers.rechazar');
 
         Route::patch('/transfers/{transfer}/confirmar-envio', [TransferController::class, 'confirmarEnvio'])
             ->name('transfers.confirmarEnvio');

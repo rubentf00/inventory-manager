@@ -77,7 +77,7 @@ class EquipoController extends Controller
                 $query->where('departamento', $departamento);
             })
             ->orderBy('etiqueta')
-            ->get();
+            ->paginate(25);
 
         $sedes = Sede::orderBy('nombre')->get();
         $ubicaciones = Equipo::whereNotNull('ubicacion')
@@ -219,12 +219,15 @@ class EquipoController extends Controller
         if (auth()->user()->hasRole('Sede')) {
             $userSedeId = auth()->user()->sede_id;
 
-            $tieneTransferDesdeSuSede = $equipo->transfers()
-                ->where('from_sede_id', $userSedeId)
+            $tieneAccesoAlEquipo = $equipo->transfers()
                 ->where('estado', 'aprobado')
+                ->where(function ($q) use ($userSedeId) {
+                    $q->where('from_sede_id', $userSedeId)
+                        ->orWhere('to_sede_id', $userSedeId);
+                })
                 ->exists();
 
-            if ((int) $equipo->sede_id !== (int) $userSedeId && !$tieneTransferDesdeSuSede) {
+            if ((int) $equipo->sede_id !== (int) $userSedeId && !$tieneAccesoAlEquipo) {
                 abort(403);
             }
         }
@@ -408,23 +411,17 @@ class EquipoController extends Controller
             return back()->with('error', 'No se encontró un traspaso aprobado para este equipo.');
         }
 
-        $sedeDestino = Sede::find($transfer->to_sede_id);
-        $esTecnicoDestino = $sedeDestino && $sedeDestino->es_tecnica;
+        $user = auth()->user();
 
-        if ($esTecnicoDestino) {
-            if (!auth()->user()->hasRole('Administrador') && !auth()->user()->hasRole('Tecnico')) {
-                abort(403);
-            }
-        } else {
-            if (auth()->user()->hasRole('Tecnico')) {
-                abort(403);
-            }
-            if (
-                auth()->user()->hasRole('Sede')
-                && (int) $transfer->to_sede_id !== (int) auth()->user()->sede_id
-            ) {
-                abort(403);
-            }
+        if ($user->hasRole('Tecnico')) {
+            abort(403);
+        }
+
+        if (
+            $user->hasRole('Sede')
+            && (int) $transfer->to_sede_id !== (int) $user->sede_id
+        ) {
+            abort(403);
         }
 
         $qrEsperado = route('equipos.show', $equipo);

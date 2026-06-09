@@ -37,7 +37,7 @@
 
                             <a href="{{ route('equipos.index') }}"
                                 class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                Equipos
+                                Ver todos
                             </a>
 
                             @role('Administrador|Tecnico')
@@ -70,7 +70,7 @@
 
                                 <a href="{{ route('usuarios.index') }}"
                                     class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    Usuarios
+                                    Ver todos
                                 </a>
 
                                 <a href="{{ route('usuarios.create') }}"
@@ -102,7 +102,7 @@
 
                                 <a href="{{ route('categorias.index') }}"
                                     class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    Categorías
+                                    Ver categorías
                                 </a>
 
                                 <a href="{{ route('categorias.create') }}"
@@ -122,7 +122,6 @@
                                 {{ request()->routeIs('sedes.*')
                                     ? 'border-indigo-400 text-gray-900 dark:text-gray-100'
                                     : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700' }}">
-
                                 Ubicaciones
 
                                 <x-heroicon-o-chevron-down class="w-4 h-4 ml-1 transition-transform"
@@ -134,7 +133,7 @@
 
                                 <a href="{{ route('sedes.index') }}"
                                     class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    Ubicaciones
+                                    Ver todos
                                 </a>
 
                                 <a href="{{ route('sedes.create') }}"
@@ -166,7 +165,7 @@
 
                                 <a href="{{ route('departamentos.index') }}"
                                     class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    Departamentos
+                                    Ver todos
                                 </a>
 
                                 <a href="{{ route('departamentos.create') }}"
@@ -187,6 +186,11 @@
                                     : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700' }}">
 
                                 Traspasos
+                                @if ($navTraspasosPendientes > 0)
+                                    <span class="ml-1 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                                        {{ $navTraspasosPendientes }}
+                                    </span>
+                                @endif
 
                                 <x-heroicon-o-chevron-down class="w-4 h-4 ml-1 transition-transform"
                                     x-bind:class="openDropdown ? 'rotate-180' : ''" />
@@ -197,7 +201,7 @@
 
                                 <a href="{{ route('transfers.pendientes') }}"
                                     class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    Traspasos
+                                    Ver todos
                                 </a>
 
                                 <a href="{{ route('transfers.historial.general') }}"
@@ -218,6 +222,11 @@
                                     : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700' }}">
 
                                 Incidencias
+                                @if ($navIncidenciasPendientes > 0)
+                                    <span class="ml-1 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                                        {{ $navIncidenciasPendientes }}
+                                    </span>
+                                @endif
 
                                 <x-heroicon-o-chevron-down class="w-4 h-4 ml-1 transition-transform"
                                     x-bind:class="openDropdown ? 'rotate-180' : ''" />
@@ -228,7 +237,7 @@
 
                                 <a href="{{ route('incidencias.index') }}"
                                     class="block px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
-                                    Incidencias
+                                    Ver todos
                                 </a>
 
                                 <a href="{{ route('incidencias.historial') }}"
@@ -287,17 +296,19 @@
 
                             <div class="flex items-center gap-3">
 
-                                @if (Auth::user()->foto)
-                                    <img src="{{ asset('storage/' . Auth::user()->foto) }}"
-                                        class="w-9 h-9 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700">
-                                @else
-                                    <div
-                                        class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                                    </div>
-                                @endif
+                                @auth
+                                    @if (Auth::user()->foto)
+                                        <img src="{{ asset('storage/' . Auth::user()->foto) }}"
+                                            class="w-9 h-9 rounded-full object-cover border-2 border-slate-200 dark:border-slate-700">
+                                    @else
+                                        <div
+                                            class="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold">
+                                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                        </div>
+                                    @endif
+                                @endauth
 
-                                <span>{{ Auth::user()->name }}</span>
+                                <span>{{ Auth::user()?->name }}</span>
 
                             </div>
 
@@ -483,13 +494,15 @@
 
             <div class="px-4">
 
-                <div class="font-medium text-base text-gray-800 dark:text-white">
-                    {{ Auth::user()->name }}
-                </div>
+                @auth
+                    <div class="font-medium text-base text-gray-800 dark:text-white">
+                        {{ Auth::user()->name }}
+                    </div>
 
-                <div class="font-medium text-sm text-gray-500 dark:text-slate-400">
-                    {{ Auth::user()->email }}
-                </div>
+                    <div class="font-medium text-sm text-gray-500 dark:text-slate-400">
+                        {{ Auth::user()->email }}
+                    </div>
+                @endauth
 
             </div>
 
