@@ -1,7 +1,9 @@
 # Inventory Management System
  
 Web application built with Laravel 11 to manage a company's IT device inventory. It lets you track equipment, assign it to sites and employees, transfer devices between sites and export reports.
- 
+
+![Admin dashboard](docs/screenshots/dashboard.png)
+
 ---
  
 ## Requirements
@@ -69,6 +71,14 @@ php artisan migrate --seed
  
 The seeder creates the system's three roles: `Administrador` (Administrator), `Tecnico` (Technician) and `Sede` (Site).
  
+### 6b. (Optional) Load demo data
+
+```bash
+php artisan db:seed --class=InventarioDemoSeeder
+```
+
+This creates sample sites, departments, categories, devices and users. You can log in with **admin@demo.local** / **password**.
+
 ### 7. Create the storage link
  
 ```bash
