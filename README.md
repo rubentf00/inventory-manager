@@ -1,4 +1,4 @@
-# Inventory Management System — Sagrera Canarias S.A.
+# Inventory Management System
  
 Web application built with Laravel 11 to manage a company's IT device inventory. It lets you track equipment, assign it to sites and employees, transfer devices between sites and export reports.
  
