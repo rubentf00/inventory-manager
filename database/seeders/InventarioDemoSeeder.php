@@ -91,13 +91,13 @@ class InventarioDemoSeeder extends Seeder
     private function crearSedes(): array
     {
         $datos = [
-            ['OFICINA CENTRAL', 'C/. Rufino, 9, 38320 La Laguna', '922671962', 'Oficina central general de la empresa.'],
-            ['SERVICIO TÉCNICO', 'C/. Rufino, 9, 38320 La Laguna', '922653003', 'Sede usada para reparaciones y revisiones.'],
-            ['LA CUESTA', 'Camino de las Mantecas, s/n, La Laguna', '922647751', 'Sede secundaria Tenerife.'],
-            ['ADEJE', 'Av. Barranco las Torres, s/n, Adeje', '922711618', 'Sede secundaria Tenerife sur.'],
-            ['LA OROTAVA', 'C/. Villa de Madrid, 1, La Orotava', '922332552', 'Sede norte de Tenerife.'],
-            ['TELDE', 'C/. Agustín Iturbide, s/n, Telde', '928131922', 'Sede Gran Canaria.'],
-            ['FUERTEVENTURA', 'C/. Virgen de la Peña, 131, Puerto del Rosario', '928000001', 'Sede Fuerteventura.'],
+            ['OFICINA CENTRAL', 'Calle Ejemplo, 1, La Laguna', '922000001', 'Oficina central general de la empresa.'],
+            ['SERVICIO TÉCNICO', 'Calle Ejemplo, 1, La Laguna', '922000002', 'Sede usada para reparaciones y revisiones.'],
+            ['LA CUESTA', 'Calle Ejemplo, 2, La Laguna', '922000003', 'Sede secundaria Tenerife.'],
+            ['ADEJE', 'Calle Ejemplo, 3, Adeje', '922000004', 'Sede secundaria Tenerife sur.'],
+            ['LA OROTAVA', 'Calle Ejemplo, 4, La Orotava', '922000005', 'Sede norte de Tenerife.'],
+            ['TELDE', 'Calle Ejemplo, 5, Telde', '928000006', 'Sede Gran Canaria.'],
+            ['FUERTEVENTURA', 'Calle Ejemplo, 6, Puerto del Rosario', '928000007', 'Sede Fuerteventura.'],
         ];
 
         $sedes = [];
