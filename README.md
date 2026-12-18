@@ -1,49 +1,49 @@
-# Sistema de Inventariado — Sagrera Canarias S.A.
-
-Aplicación web desarrollada en Laravel 11 para gestionar el inventario de dispositivos informáticos de una empresa. Permite controlar equipos, asignarlos a sedes y empleados, hacer traspasos entre sedes y exportar informes.
-
+# Inventory Management System — Sagrera Canarias S.A.
+ 
+Web application built with Laravel 11 to manage a company's IT device inventory. It lets you track equipment, assign it to sites and employees, transfer devices between sites and export reports.
+ 
 ---
-
-## Requisitos
-
-- PHP 8.2 o superior
+ 
+## Requirements
+ 
+- PHP 8.2 or higher
 - Composer
 - MySQL
-- Node.js y npm
-
+- Node.js and npm
+ 
 ---
-
-## Instalación
-
-### 1. Clonar el repositorio
-
+ 
+## Installation
+ 
+### 1. Clone the repository
+ 
 ```bash
-git clone <url-del-repositorio>
+git clone <repository-url>
 cd inventario
 ```
-
-### 2. Instalar dependencias PHP
-
+ 
+### 2. Install PHP dependencies
+ 
 ```bash
 composer install
 ```
-
-### 3. Instalar dependencias JavaScript
-
+ 
+### 3. Install JavaScript dependencies
+ 
 ```bash
 npm install
 npm run build
 ```
-
-### 4. Configurar el entorno
-
+ 
+### 4. Set up the environment
+ 
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
-
-Edita el `.env` y configura la base de datos:
-
+ 
+Edit the `.env` file and configure the database:
+ 
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -52,35 +52,35 @@ DB_DATABASE=inventario
 DB_USERNAME=root
 DB_PASSWORD=
 ```
-
-### 5. Configurar la sede técnica
-
-En el `.env`, añade el ID de la sede que actuará como sede técnica (la que gestiona los traspasos). Por defecto es `1`:
-
+ 
+### 5. Set the technical site
+ 
+In the `.env` file, add the ID of the site that will act as the technical site (the one that manages transfers). The default is `1`:
+ 
 ```env
 SEDE_TECNICA_ID=1
 ```
-
-### 6. Crear la base de datos y ejecutar las migraciones
-
+ 
+### 6. Create the database and run the migrations
+ 
 ```bash
 php artisan migrate --seed
 ```
-
-El seeder crea los tres roles del sistema: `Administrador`, `Tecnico` y `Sede`.
-
-### 7. Crear el enlace de almacenamiento
-
+ 
+The seeder creates the system's three roles: `Administrador` (Administrator), `Tecnico` (Technician) and `Sede` (Site).
+ 
+### 7. Create the storage link
+ 
 ```bash
 php artisan storage:link
 ```
-
-### 8. Crear el primer usuario administrador
-
+ 
+### 8. Create the first administrator user
+ 
 ```bash
 php artisan tinker
 ```
-
+ 
 ```php
 $user = App\Models\User::create([
     'name'     => 'Admin',
@@ -89,93 +89,94 @@ $user = App\Models\User::create([
 ]);
 $user->assignRole('Administrador');
 ```
-
-### 9. Arrancar el servidor
-
+ 
+### 9. Start the server
+ 
 ```bash
 php artisan serve
 ```
-
-La aplicación estará disponible en `http://localhost:8000`.
-
+ 
+The application will be available at `http://localhost:8000`.
+ 
 ---
-
-## Configuración del correo
-
-Por defecto el `.env.example` usa `MAIL_MAILER=log`, lo que hace que los emails se escriban en `storage/logs/laravel.log` en lugar de enviarse. Para producción, configura un mailer real (SMTP, Mailgun, etc.) en el `.env`.
-
+ 
+## Mail configuration
+ 
+By default, `.env.example` uses `MAIL_MAILER=log`, so emails are written to `storage/logs/laravel.log` instead of being sent. For production, set up a real mailer (SMTP, Mailgun, etc.) in the `.env` file.
+ 
 ---
-
-## Roles y permisos
-
-| Rol | Acceso |
+ 
+## Roles and permissions
+ 
+| Role | Access |
 |---|---|
-| **Administrador** | Control total: usuarios, equipos, sedes, categorías, departamentos, traspasos e informes |
-| **Tecnico** | Gestiona equipos y traspasos de su sede. No puede tocar usuarios ni configuración |
-| **Sede** | Ve y solicita traspasos de los equipos de su sede. No puede crear ni editar equipos |
-
+| **Administrador** (Administrator) | Full control: users, equipment, sites, categories, departments, transfers and reports |
+| **Tecnico** (Technician) | Manages equipment and transfers for their site. Cannot change users or settings |
+| **Sede** (Site) | Views its site's equipment and requests transfers. Cannot create or edit equipment |
+ 
 ---
-
-## Funcionalidades
-
-### Gestión de equipos
-CRUD completo de dispositivos informáticos. Cada equipo guarda etiqueta interna única, número de serie, categoría, marca, modelo, estado, sede, ubicación, departamento, fecha de compra, precio, garantía y observaciones. Los equipos no se borran físicamente, se marcan como **baja** y pueden restaurarse.
-
-### Traspasos entre sedes
-Sistema de traspasos con flujo de aprobación:
-1. La sede origen solicita el traspaso → queda en **pendiente**.
-2. Administrador o Técnico lo aprueba → pasa a **pendiente de envío**.
-3. La sede origen confirma el envío físico → el equipo queda **en tránsito**.
-4. La sede destino confirma la llegada → el traspaso queda **completado**.
-
-Cada traspaso queda registrado en el historial del equipo.
-
-### Informes y exportaciones
-- Listado de equipos filtrable por estado, sede, ubicación y departamento.
-- Exportación a **Excel** y **PDF** desde el listado de equipos.
-- Exportación de la ficha individual de cada equipo a Excel y PDF.
-
+ 
+## Features
+ 
+### Equipment management
+Full CRUD for IT devices. Each device stores a unique internal tag, serial number, category, brand, model, status, site, location, department, purchase date, price, warranty and notes. Devices are never physically deleted: they are marked as **retired** and can be restored.
+ 
+### Transfers between sites
+Transfer system with an approval workflow:
+1. The origin site requests the transfer → it becomes **pending**.
+2. An Administrator or Technician approves it → it becomes **pending shipment**.
+3. The origin site confirms the physical shipment → the device is **in transit**.
+4. The destination site confirms arrival → the transfer is **completed**.
+ 
+Every transfer is recorded in the device's history.
+ 
+### Reports and exports
+- Device list filterable by status, site, location and department.
+- Export to **Excel** and **PDF** from the device list.
+- Export of each device's individual record to Excel and PDF.
+ 
 ### Extras
-- Subida de foto para cada equipo y para el perfil de usuario.
-- Generación de código **QR** por equipo (descarga en SVG).
-- Notificaciones por email al asignar un equipo o confirmar una llegada.
-- Dashboard con buscador global y contador de traspasos pendientes.
-- Páginas de error personalizadas (400, 401, 402, 403, 404, 405, 419, 422, 429, 500, 503).
-
+- Photo upload for each device and for user profiles.
+- **QR code** generation for each device (SVG download).
+- Email notifications when a device is assigned or an arrival is confirmed.
+- Dashboard with global search and a pending-transfers counter.
+- Custom error pages (400, 401, 402, 403, 404, 405, 419, 422, 429, 500, 503).
+ 
 ---
-
-## Paquetes principales
-
-| Paquete | Uso |
+ 
+## Main packages
+ 
+| Package | Purpose |
 |---|---|
-| `laravel/breeze` | Autenticación (login, registro, recuperación de contraseña) |
-| `spatie/laravel-permission` | Roles y permisos |
-| `maatwebsite/excel` | Exportación a Excel |
-| `barryvdh/laravel-dompdf` | Exportación a PDF |
-| `simplesoftwareio/simple-qrcode` | Generación de códigos QR |
-| `blade-ui-kit/blade-heroicons` | Iconos SVG |
-| `intervention/image` | Procesamiento de imágenes |
-
+| `laravel/breeze` | Authentication (login, registration, password recovery) |
+| `spatie/laravel-permission` | Roles and permissions |
+| `maatwebsite/excel` | Excel export |
+| `barryvdh/laravel-dompdf` | PDF export |
+| `simplesoftwareio/simple-qrcode` | QR code generation |
+| `blade-ui-kit/blade-heroicons` | SVG icons |
+| `intervention/image` | Image processing |
+ 
 ---
-
-## Estructura relevante
-
+ 
+## Project structure
+ 
 ```
 app/
-├── Exports/          # Clases de exportación Excel
-├── Http/Controllers/ # Controladores de la aplicación
-├── Mail/             # Clases de email
-├── Models/           # Modelos Eloquent
+├── Exports/          # Excel export classes
+├── Http/Controllers/ # Application controllers
+├── Mail/             # Email classes
+├── Models/           # Eloquent models
 config/
-└── inventario.php    # Configuración custom (sede_tecnica_id)
+└── inventario.php    # Custom configuration (sede_tecnica_id)
 database/
-├── migrations/       # Migraciones de la base de datos
-└── seeders/          # Seeder de roles
+├── migrations/       # Database migrations
+└── seeders/          # Role seeder
 resources/views/
-├── equipos/          # Vistas de equipos
-├── transfers/        # Vistas de traspasos
-├── usuarios/         # Vistas de usuarios
-├── informes/         # Plantillas PDF de informes
-├── emails/           # Plantillas de email
-└── errors/           # Páginas de error personalizadas
+├── equipos/          # Equipment views
+├── transfers/        # Transfer views
+├── usuarios/         # User views
+├── informes/         # PDF report templates
+├── emails/           # Email templates
+└── errors/           # Custom error pages
 ```
+ 
